@@ -317,8 +317,8 @@
 
     <nav class="nav-pills" id="archTabs">
       <button class="nav-pill active" data-tab="services">1. Modular Backend Services</button>
-      <button class="nav-pill" data-tab="database">2. PostgreSQL Schema &amp; Mapping</button>
-      <button class="nav-pill" data-tab="storage">3. PostgreSQL vs NoSQL, S3 &amp; Redis</button>
+      <button class="nav-pill" data-tab="database">2. Database Mapping (SQL &amp; NoSQL PK/SK)</button>
+      <button class="nav-pill" data-tab="storage">3. PostgreSQL vs DynamoDB &amp; MongoDB</button>
       <button class="nav-pill" data-tab="apis">4. APIs, Reliability Engine &amp; Perf</button>
     </nav>
 
@@ -352,32 +352,40 @@
       </div>
     </section>
 
-    <!-- SECTION 2: INTERACTIVE POSTGRESQL SCHEMA & ENTITY MAPPING -->
+    <!-- SECTION 2: INTERACTIVE SQL & NOSQL DATABASE MAPPING -->
     <section class="section" id="tab-database">
       <div class="page-header">
         <div>
-          <div class="eyebrow">Relational Data Model &middot; End-to-End Traceability</div>
-          <h1>PostgreSQL Entity Mapping &amp; Foreign-Key Chain</h1>
-          <p class="subtitle">Click any table in the core clinical chain or supporting modules below to inspect columns, foreign keys, constraints, and audit guarantees.</p>
+          <div class="eyebrow">SQL + NoSQL Data Models &middot; End-to-End Traceability</div>
+          <h1>Database Mapping: PostgreSQL, DynamoDB (PK/SK) &amp; MongoDB</h1>
+          <p class="subtitle">Switch between the primary PostgreSQL relational schema and equivalent NoSQL designs (DynamoDB Single-Table <code>PK</code>/<code>SK</code> + <code>GSI1</code> and MongoDB documents).</p>
         </div>
-        <span class="pill pill-blue">100% Referential Integrity</span>
+        <div class="chip-group" id="dbModeTabs">
+          <button class="chip active" data-db="postgres">PostgreSQL (Primary SQL)</button>
+          <button class="chip" data-db="dynamodb">DynamoDB (PK / SK Single-Table)</button>
+          <button class="chip" data-db="mongodb">MongoDB (Document Schema)</button>
+        </div>
       </div>
 
-      <div class="card" style="margin-bottom:18px;">
-        <div class="card-header">
-          <span class="card-title">Primary Clinical Traceability Chain (Click a table)</span>
-          <span class="pill pill-teal">Core Workflow</span>
-        </div>
-        <div class="erd-chain" id="erdChainPrimary"></div>
+      <div id="dbPostgresView">
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-header">
+            <span class="card-title">Primary Clinical Traceability Chain (Click a table)</span>
+            <span class="pill pill-teal">Core Workflow</span>
+          </div>
+          <div class="erd-chain" id="erdChainPrimary"></div>
 
-        <div class="card-header" style="margin-top:14px;">
-          <span class="card-title">Consent, Reliability Engine, Store &amp; Audit Tables (Click a table)</span>
-          <span class="pill pill-purple">Cross-Role Continuity</span>
+          <div class="card-header" style="margin-top:14px;">
+            <span class="card-title">Consent, Reliability Engine, Store &amp; Audit Tables (Click a table)</span>
+            <span class="pill pill-purple">Cross-Role Continuity</span>
+          </div>
+          <div class="erd-chain" id="erdChainSecondary"></div>
         </div>
-        <div class="erd-chain" id="erdChainSecondary"></div>
+        <div class="card" id="tableInspector"></div>
       </div>
 
-      <div class="card" id="tableInspector"></div>
+      <div id="dbDynamoView" style="display:none;"></div>
+      <div id="dbMongoView" style="display:none;"></div>
     </section>
 
     <!-- SECTION 3: POSTGRESQL VS MONGODB, S3 & REDIS -->
@@ -388,6 +396,19 @@
           <h1>Why PostgreSQL + Private S3 + Redis</h1>
           <p class="subtitle">Every storage layer is matched to the consistency, privacy, and latency requirements of healthcare workflows.</p>
         </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header"><span class="card-title">3-Way Comparison: PostgreSQL vs DynamoDB (PK/SK) vs MongoDB</span><span class="pill pill-teal">Hybrid-Ready</span></div>
+        <table>
+          <thead><tr><th>Dimension</th><th>PostgreSQL (Primary Core)</th><th>DynamoDB (Single-Table PK/SK)</th><th>MongoDB (Document + Refs)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Best Fit in Raaz MD</strong></td><td>Core clinical workflow, Rx versions, foreign-key auditability</td><td>High-scale event streams, assessment drafts, audit logs, SLA queues</td><td>Flexible holistic intake forms &amp; RAG knowledge metadata</td></tr>
+            <tr><td><strong>Relationships</strong></td><td>Native foreign keys &amp; joins across all 7 clinical stages</td><td>Overloaded <code>PK</code>/<code>SK</code> + <code>GSI1</code> for 1-query patient timeline</td><td>Embedded arrays + referenced <code>ObjectId</code>s (<code>$lookup</code>)</td></tr>
+            <tr><td><strong>Transactions</strong></td><td>Multi-table ACID transactions (Rx + Items + Audit + Outbox)</td><td><code>TransactWriteItems</code> (up to 100 items, single-region)</td><td>Multi-doc ACID (replica set overhead)</td></tr>
+            <tr><td><strong>Pragmatic Hybrid</strong></td><td colspan="3">Use <strong>PostgreSQL</strong> for core clinical/Rx truth, and optionally offload append-only <code>audit_logs</code> &amp; <code>notification_attempts</code> to <strong>DynamoDB (PK/SK + TTL)</strong> if event volume scales 100x.</td></tr>
+          </tbody>
+        </table>
       </div>
 
       <div class="grid-2" style="margin-bottom:18px;">
@@ -783,6 +804,222 @@ Access served via short-lived (60s) Pre-Signed URLs after RBAC check.</pre>
       `;
     }
     renderErd();
+
+    // ---------- SECTION 2B: DYNAMODB SINGLE-TABLE (PK / SK) & MONGODB ----------
+    const dynamoEntities = [
+      {
+        id: 'dyn-patient',
+        entity: 'PatientProfile',
+        pk: 'PATIENT#PT-4082',
+        sk: 'PROFILE',
+        gsi1pk: 'USER#USR-4082',
+        gsi1sk: 'PATIENT',
+        pattern: 'Get patient profile & discreet settings in 1 O(1) GetItem',
+        item: { PK: 'PATIENT#PT-4082', SK: 'PROFILE', GSI1PK: 'USER#USR-4082', GSI1SK: 'PATIENT', EntityType: 'PatientProfile', name: 'Rohan Kapoor', discreetWording: 'Neutral ("Raaz Wellness Update")', agreedGoal: 'Sleep >= 7h' }
+      },
+      {
+        id: 'dyn-consent',
+        entity: 'PartnerConsent',
+        pk: 'PATIENT#PT-4082',
+        sk: 'CONSENT#PARTNER#AK-901',
+        gsi1pk: 'PARTNER#AK-901',
+        gsi1sk: 'PATIENT#PT-4082',
+        pattern: 'Check partner scopes or revoke all immediately; GSI1 finds linked patient from Partner login',
+        item: { PK: 'PATIENT#PT-4082', SK: 'CONSENT#PARTNER#AK-901', GSI1PK: 'PARTNER#AK-901', GSI1SK: 'PATIENT#PT-4082', EntityType: 'PartnerConsent', allowEducation: true, allowJointConsult: true, allowMedicalRecords: false, allowRx: false, revokedAt: null }
+      },
+      {
+        id: 'dyn-assess',
+        entity: 'Assessment (Draft/Final)',
+        pk: 'PATIENT#PT-4082',
+        sk: 'ASSESS#2026-11-28#AS-104',
+        gsi1pk: 'ASSESS_STATUS#DRAFT',
+        gsi1sk: '2026-11-28#PT-4082',
+        pattern: 'Save & Resume drafts sorted chronologically; GSI1 detects abandoned drafts for Rescue Desk',
+        item: { PK: 'PATIENT#PT-4082', SK: 'ASSESS#2026-11-28#AS-104', GSI1PK: 'ASSESS_STATUS#DRAFT', GSI1SK: '2026-11-28#PT-4082', EntityType: 'Assessment', currentStep: 2, sleepHours: 6.8, stress: 'Moderate', concernText: 'Tired by 4 PM' }
+      },
+      {
+        id: 'dyn-consult',
+        entity: 'Consultation',
+        pk: 'PATIENT#PT-4082',
+        sk: 'CONSULT#CS-904',
+        gsi1pk: 'DOCTOR#DR-AM',
+        gsi1sk: 'STATUS#PENDING_REVIEW#CS-904',
+        pattern: 'Doctor Clinical Queue via GSI1PK + begins_with(GSI1SK, "STATUS#PENDING_REVIEW")',
+        item: { PK: 'PATIENT#PT-4082', SK: 'CONSULT#CS-904', GSI1PK: 'DOCTOR#DR-AM', GSI1SK: 'STATUS#PENDING_REVIEW#CS-904', EntityType: 'Consultation', assessmentRef: 'AS-104', audioS3Key: 's3://raaz-private-vault/audio/cs_904.m4a', handoffOwner: 'DR-AM' }
+      },
+      {
+        id: 'dyn-ai',
+        entity: 'AISummary + Evidence',
+        pk: 'CONSULT#CS-904',
+        sk: 'AI_SUMMARY#v2.4',
+        gsi1pk: 'AI_QA#ACCURATE',
+        gsi1sk: '2026-12-02#CS-904',
+        pattern: 'Fetch AI summary + evidence spans for consultation; GSI1 tracks Clinical Quality Drift by rating',
+        item: { PK: 'CONSULT#CS-904', SK: 'AI_SUMMARY#v2.4', GSI1PK: 'AI_QA#ACCURATE', GSI1SK: '2026-12-02#CS-904', EntityType: 'AISummary', promptVersion: 'v2.4', confidence: 0.96, evidenceSpans: [{ span: 'sleep 6.8h', source: 'transcript:01:14' }], doctorCorrection: 'Confirmed' }
+      },
+      {
+        id: 'dyn-rx',
+        entity: 'Prescription (Versioned)',
+        pk: 'PATIENT#PT-4082',
+        sk: 'RX#RX-515#v1.2',
+        gsi1pk: 'CONSULT#CS-904',
+        gsi1sk: 'RX#v1.2',
+        pattern: 'All Rx versions for a patient under PK; TransactWriteItems guarantees doctor approval + audit atomicity',
+        item: { PK: 'PATIENT#PT-4082', SK: 'RX#RX-515#v1.2', GSI1PK: 'CONSULT#CS-904', GSI1SK: 'RX#v1.2', EntityType: 'Prescription', approvedByDoctorId: 'DR-AM', approvedAt: '2026-11-28T14:22:00Z', comprehensionState: 'Confirmed', items: [{ name: 'Targeted Vitality Protocol A', duration: '30d' }] }
+      },
+      {
+        id: 'dyn-notif',
+        entity: 'Notification & Idempotency',
+        pk: 'NOTIF#NT-220',
+        sk: 'ATTEMPT#02',
+        gsi1pk: 'IDEMP#IDEMP-RX-518-01',
+        gsi1sk: 'NT-220',
+        pattern: 'ConditionExpression attribute_not_exists(PK) on IDEMP lock prevents duplicate deliveries on retry',
+        item: { PK: 'NOTIF#NT-220', SK: 'ATTEMPT#02', GSI1PK: 'IDEMP#IDEMP-RX-518-01', GSI1SK: 'NT-220', EntityType: 'NotificationAttempt', channel: 'WhatsApp_Discreet', status: 'FAILED_429', fallbackChannel: 'Email_Discreet', ttlEpoch: 1798761600 }
+      },
+      {
+        id: 'dyn-exc',
+        entity: 'CareException (Reliability)',
+        pk: 'OPS#EXCEPTION',
+        sk: 'SLA#2026-12-02T11:30Z#EXC-04',
+        gsi1pk: 'OWNER#STAFF-NS',
+        gsi1sk: 'OPEN#EXC-04',
+        pattern: 'Priority Action Center queries PK="OPS#EXCEPTION" sorted by SLA deadline (oldest overdue first)',
+        item: { PK: 'OPS#EXCEPTION', SK: 'SLA#2026-12-02T11:30Z#EXC-04', GSI1PK: 'OWNER#STAFF-NS', GSI1SK: 'OPEN#EXC-04', EntityType: 'CareException', exceptionType: 'SILENT_DELIVERY_FAIL', patientId: 'PT-4082', status: 'OPEN' }
+      },
+      {
+        id: 'dyn-order',
+        entity: 'SupplementOrder',
+        pk: 'PATIENT#PT-4082',
+        sk: 'ORDER#2026-12-02#ORD-8421',
+        gsi1pk: 'ORDER_STATUS#DISPATCHED',
+        gsi1sk: '2026-12-02#ORD-8421',
+        pattern: 'Fetched with entire patient journey in one Query(PK="PATIENT#PT-4082")',
+        item: { PK: 'PATIENT#PT-4082', SK: 'ORDER#2026-12-02#ORD-8421', GSI1PK: 'ORDER_STATUS#DISPATCHED', GSI1SK: '2026-12-02#ORD-8421', EntityType: 'SupplementOrder', totalINR: 699, discreetBox: true, items: ['Magnesium Glycinate 400mg x1'] }
+      },
+      {
+        id: 'dyn-audit',
+        entity: 'AuditLog (Append-Only)',
+        pk: 'AUDIT#PT-4082',
+        sk: 'TS#2026-12-02T11:08:00Z#LOG-991',
+        gsi1pk: 'ACTOR#DR-AM',
+        gsi1sk: '2026-12-02T11:08:00Z',
+        pattern: 'Time-ordered audit trail per patient (PK) or per actor (GSI1); TTL archives cold logs to S3',
+        item: { PK: 'AUDIT#PT-4082', SK: 'TS#2026-12-02T11:08:00Z#LOG-991', GSI1PK: 'ACTOR#DR-AM', GSI1SK: '2026-12-02T11:08:00Z', EntityType: 'AuditLog', actorRole: 'Doctor', action: 'SIGNED_RX', target: 'RX-515', approval: 'Doctor Approved' }
+      }
+    ];
+
+    const mongoCollections = [
+      {
+        name: 'patients',
+        indexes: ['{ userId: 1 } (unique)', '{ "partnerConsent.partnerUserId": 1 }'],
+        doc: { _id: 'PT-4082', userId: 'USR-4082', discreetWording: 'Neutral', partnerConsent: { partnerUserId: 'AK-901', education: true, jointConsult: true, medicalRecords: false, prescriptions: false, history: [{ at: '2026-11-28', change: 'Education enabled' }] } }
+      },
+      {
+        name: 'assessments',
+        indexes: ['{ patientId: 1, createdAt: -1 }', '{ status: 1, updatedAt: 1 }'],
+        doc: { _id: 'AS-104', patientId: 'PT-4082', status: 'submitted', currentStep: 3, holistic: { sleepHours: 6.8, stress: 'Moderate', meds: 'None' }, concernTranslator: { original: 'Tired by 4 PM', patientConfirmed: true } }
+      },
+      {
+        name: 'consultations',
+        indexes: ['{ doctorId: 1, status: 1 }', '{ patientId: 1, scheduledAt: -1 }'],
+        doc: { _id: 'CS-904', patientId: 'PT-4082', doctorId: 'DR-AM', assessmentId: 'AS-104', audioS3Key: 's3://raaz-private-vault/audio/cs_904.m4a', aiSummary: { promptVersion: 'v2.4', qaRating: 'Accurate', evidenceSpans: ['transcript:01:14'] }, handoffContract: { owner: 'DR-AM', due: '2026-12-09' } }
+      },
+      {
+        name: 'prescriptions',
+        indexes: ['{ consultationId: 1, version: -1 }', '{ patientId: 1, approvedAt: -1 }'],
+        doc: { _id: 'RX-515', consultationId: 'CS-904', patientId: 'PT-4082', version: 2, approvedByDoctorId: 'DR-AM', approvedAt: '2026-11-28T14:22:00Z', comprehensionState: 'Confirmed', items: [{ name: 'Targeted Vitality Protocol A', dose: '1 tab evening', duration: '30d' }] }
+      },
+      {
+        name: 'notifications',
+        indexes: ['{ idempotencyKey: 1 } (unique)', '{ status: 1, nextRetryAt: 1 }'],
+        doc: { _id: 'NT-220', patientId: 'PT-3812', idempotencyKey: 'IDEMP-RX-518-01', channel: 'WhatsApp_Discreet', status: 'Failed', attempts: 2, fallbackChannel: 'Email_Discreet' }
+      },
+      {
+        name: 'care_exceptions',
+        indexes: ['{ status: 1, slaDueAt: 1 }', '{ ownerId: 1, status: 1 }'],
+        doc: { _id: 'EXC-04', patientId: 'PT-4082', type: 'SILENT_DELIVERY_FAIL', ownerId: 'STAFF-NS', slaDueAt: '2026-12-02T11:30:00Z', status: 'Open' }
+      }
+    ];
+
+    let activeDbMode = 'postgres';
+    let selectedDynId = 'dyn-consult';
+    let selectedMongoName = 'consultations';
+
+    function renderDbViews() {
+      document.querySelectorAll('#dbModeTabs .chip').forEach(c => c.classList.toggle('active', c.dataset.db === activeDbMode));
+      document.getElementById('dbPostgresView').style.display = activeDbMode === 'postgres' ? 'block' : 'none';
+      document.getElementById('dbDynamoView').style.display = activeDbMode === 'dynamodb' ? 'block' : 'none';
+      document.getElementById('dbMongoView').style.display = activeDbMode === 'mongodb' ? 'block' : 'none';
+
+      if (activeDbMode === 'dynamodb') {
+        const cur = dynamoEntities.find(d => d.id === selectedDynId) || dynamoEntities[0];
+        document.getElementById('dbDynamoView').innerHTML = `
+          <div class="banner">
+            <strong>DynamoDB Single-Table Design (<code>raaz_md_core</code>):</strong> Partition Key (<code>PK</code>) + Sort Key (<code>SK</code>) co-locate a patient's profile, consent, assessments, consults, prescriptions, orders, and audit trail in one partition, while <code>GSI1</code> powers Doctor queues, Partner lookups, and Idempotency locks.
+          </div>
+          <div class="split-1-1">
+            <div class="card" style="padding:0; overflow:hidden;">
+              <div style="padding:12px 16px; background:var(--surface-subtle); border-bottom:1px solid var(--border); font-weight:700; font-size:13px;">Single-Table PK / SK Key Map (Click any row)</div>
+              <table>
+                <thead><tr><th>Entity</th><th>PK (Partition Key)</th><th>SK (Sort Key)</th><th>GSI1PK</th></tr></thead>
+                <tbody>
+                  ${dynamoEntities.map(d => `
+                    <tr style="cursor:pointer; background:${d.id===selectedDynId?'var(--primary-soft)':''};" onclick="selectedDynId='${d.id}'; renderDbViews()">
+                      <td><strong>${d.entity}</strong></td>
+                      <td><code>${d.pk}</code></td>
+                      <td><code>${d.sk}</code></td>
+                      <td><code>${d.gsi1pk}</code></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">${cur.entity} Item Inspector</span><span class="pill pill-purple">DynamoDB PK/SK</span></div>
+              <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;"><strong>Access Pattern:</strong> ${cur.pattern}</p>
+              <div style="font-size:12px; margin-bottom:10px;">
+                <div><strong>PK:</strong> <code>${cur.pk}</code> &nbsp; <strong>SK:</strong> <code>${cur.sk}</code></div>
+                <div style="margin-top:4px;"><strong>GSI1PK:</strong> <code>${cur.gsi1pk}</code> &nbsp; <strong>GSI1SK:</strong> <code>${cur.gsi1sk}</code></div>
+              </div>
+              <pre class="code-block">${JSON.stringify(cur.item, null, 2)}</pre>
+            </div>
+          </div>
+        `;
+      }
+
+      if (activeDbMode === 'mongodb') {
+        const cur = mongoCollections.find(m => m.name === selectedMongoName) || mongoCollections[0];
+        document.getElementById('dbMongoView').innerHTML = `
+          <div class="banner">
+            <strong>MongoDB Document Model:</strong> Uses embedded sub-documents where lifecycle is bound (e.g. <code>prescription.items[]</code>, <code>aiSummary.evidenceSpans</code>) and referenced IDs across clinical boundaries (<code>patientId</code>, <code>doctorId</code>, <code>consultationId</code>).
+          </div>
+          <div class="split-1-1">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Collections (Click to inspect)</span><span class="pill pill-amber">MongoDB</span></div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${mongoCollections.map(m => `
+                  <div class="mod-card ${m.name===selectedMongoName?'selected':''}" onclick="selectedMongoName='${m.name}'; renderDbViews()">
+                    <strong><code>db.${m.name}</code></strong>
+                    <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">Indexes: ${m.indexes.join(' · ')}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Collection: <code>${cur.name}</code></span><span class="pill pill-slate">Sample BSON/JSON</span></div>
+              <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;"><strong>Compound Indexes:</strong> ${cur.indexes.map(i => `<code>${i}</code>`).join(' ')}</div>
+              <pre class="code-block">${JSON.stringify(cur.doc, null, 2)}</pre>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    document.querySelectorAll('#dbModeTabs .chip').forEach(c => {
+      c.addEventListener('click', () => { activeDbMode = c.dataset.db; renderDbViews(); });
+    });
+    renderDbViews();
 
     // ---------- SECTION 4: INTERACTIVE WORKFLOW TRACE ----------
     const flows = {
