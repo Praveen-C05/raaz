@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raaz MD — Product Vision, Architecture &amp; UI Wireframe Presentation</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-hover: #115e59;
+      --accent: #2563eb;
+      --accent-light: #dbeafe;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.1);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Blueprint Wireframe Mode overrides */
+    body.wireframe-mode {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #94a3b8;
+      --border-strong: #64748b;
+      --primary: #334155;
+      --primary-light: #e2e8f0;
+      --primary-hover: #1e293b;
+      --accent: #475569;
+      --accent-light: #e2e8f0;
+      --success: #334155;
+      --success-bg: #f1f5f9;
+      --warning: #334155;
+      --warning-bg: #e2e8f0;
+      --danger: #1e293b;
+      --danger-bg: #e2e8f0;
+      --purple: #334155;
+      --purple-bg: #f1f5f9;
+      --shadow-sm: none;
+      --shadow-md: none;
+      --shadow-lg: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    body.wireframe-mode .wire-card,
+    body.wireframe-mode .kpi-card,
+    body.wireframe-mode .stage-card,
+    body.wireframe-mode .problem-card,
+    body.wireframe-mode .arch-box {
+      border-style: dashed;
+      border-width: 1.5px;
+    }
+
+    body.wireframe-mode .badge {
+      border: 1px dashed #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Presentation Bar */
+    .deck-header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #14b8a6, #0f766e);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .slide-nav-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .slide-pill {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .slide-pill:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .slide-pill.active {
+      background: #14b8a6;
+      color: #042f2e;
+      border-color: #14b8a6;
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-toggle:hover {
+      background: #334155;
+    }
+
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #14b8a6;
+    }
+
+    body.wireframe-mode .mode-dot {
+      background: #94a3b8;
+    }
+
+    .nav-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Slide Canvas */
+    .deck-stage {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .slide {
+      display: none;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .slide-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .slide-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .slide-counter {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Common Card & Grid Utilities */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+
+    .wire-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-teal { background: var(--primary-light); color: var(--primary); }
+    .badge-blue { background: var(--accent-light); color: var(--accent); }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+    .badge-amber { background: var(--warning-bg); color: var(--warning); }
+    .badge-red { background: var(--danger-bg); color: var(--danger); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    /* Slide 1 Styles */
+    .problem-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .problem-num {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--danger);
+    }
+
+    .solution-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .solution-box strong {
+      color: var(--primary);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 12px;
+    }
+
+    .journey-strip {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stage-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      position: relative;
+    }
+
+    .stage-num {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stage-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 2px 0 4px;
+    }
+
+    .stage-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .safety-banner {
+      margin-top: 14px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #134e4a;
+    }
+
+    body.wireframe-mode .safety-banner {
+      background: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Browser / App Wireframe Frame */
+    .wire-browser {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .wire-browser-bar {
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      display: inline-block;
+    }
+
+    .url-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      min-width: 260px;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sub-tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Dashboard Wireframe Layout (Sidebar + Main + Detail Drawer) */
+    .dash-shell {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 590px;
+    }
+
+    .dash-sidebar {
+      background: #f8fafc;
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .dash-brand {
+      padding: 4px 10px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .dash-brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dash-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dash-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+
+    .dash-nav-item:hover {
+      background: #eef2f6;
+      color: var(--text);
+    }
+
+    .dash-nav-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: rgba(15, 118, 110, 0.2);
+    }
+
+    .nav-count {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .dash-user-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .dash-main {
+      padding: 18px 20px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    .dash-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0 2px;
+    }
+
+    .kpi-delta {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .workspace-split {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .workspace-split.no-drawer {
+      grid-template-columns: 1fr;
+    }
+
+    .table-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .table-toolbar {
+      padding: 10px 12px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-input {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--text);
+      min-width: 190px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: #fbfcfd;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    tr.clickable-row {
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    tr.clickable-row:hover {
+      background: #f8fafc;
+    }
+
+    tr.clickable-row.selected-row {
+      background: #f0fdfa;
+    }
+
+    .detail-drawer {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-muted);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .drawer-section h5 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Patient Assessment / Chat Wireframe */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr 290px;
+      min-height: 500px;
+    }
+
+    .chat-stages {
+      background: var(--surface-muted);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-step {
+      padding: 9px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+    }
+
+    .stage-step.done {
+      border-left: 3px solid var(--success);
+    }
+
+    .stage-step.current {
+      border-left: 3px solid var(--primary);
+      background: #f0fdfa;
+    }
+
+    .chat-stream {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--surface);
+    }
+
+    .bubble {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .bubble-ai {
+      background: var(--surface-muted);
+      align-self: flex-start;
+    }
+
+    .bubble-user {
+      background: var(--primary-light);
+      border-color: rgba(15, 118, 110, 0.25);
+      align-self: flex-end;
+    }
+
+    .rag-callout {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #1e3a8a;
+    }
+
+    .chat-summary-rail {
+      background: var(--surface-muted);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Switch toggle wireframe */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 12.5px;
+    }
+
+    .switch-pill {
+      width: 38px;
+      height: 21px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .switch-pill.on {
+      background: var(--primary);
+    }
+
+    .switch-pill::after {
+      content: "";
+      position: absolute;
+      top: 2.5px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+      transition: transform 0.15s;
+    }
+
+    .switch-pill.on::after {
+      transform: translateX(16px);
+    }
+
+    /* Progress Bars */
+    .bar-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    /* Slide 5 Architecture */
+    .arch-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .erd-chain {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 4px;
+    }
+
+    .erd-node {
+      min-width: 150px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .erd-head {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .erd-fields {
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .erd-arrow {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .toast-note {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      z-index: 200;
+    }
+
+    @media (max-width: 1080px) {
+      .grid-4, .grid-6, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .dash-shell { grid-template-columns: 1fr; }
+      .workspace-split { grid-template-columns: 1fr; }
+      .chat-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Presentation Header -->
+  <header class="deck-header">
+    <div class="brand">
+      <div class="brand-mark">R</div>
+      <div>
+        Raaz MD
+        <span class="brand-sub">UI Wireframe &amp; System Architecture Deck</span>
+      </div>
+    </div>
+
+    <nav class="slide-nav-pills" aria-label="Presentation Slides">
+      <button class="slide-pill active" data-slide="0">1. Vision &amp; Problems</button>
+      <button class="slide-pill" data-slide="1">2. Patient Flows &amp; AI</button>
+      <button class="slide-pill" data-slide="2">3. Patient Dashboard</button>
+      <button class="slide-pill" data-slide="3">4. Internal Ops Dashboard (8 Tabs)</button>
+      <button class="slide-pill" data-slide="4">5. Backend &amp; PostgreSQL</button>
+    </nav>
+
+    <div class="deck-controls">
+      <button class="mode-toggle" id="wireframeToggle" title="Toggle between Light UI Look and Blueprint Wireframe">
+        <span class="mode-dot"></span>
+        <span id="modeLabel">Light UI View</span>
+      </button>
+      <button class="nav-btn" id="prevSlide">&larr; Prev</button>
+      <button class="nav-btn" id="nextSlide">Next &rarr;</button>
+    </div>
+  </header>
+
+  <main class="deck-stage">
+
+    <!-- SLIDE 1: VISION & PROBLEM STATEMENTS -->
+    <section class="slide active" data-index="0">
+      <div class="slide-top">
+        <div>
+          <div class="slide-eyebrow">Executive Product Framing</div>
+          <h1 class="slide-title">Raaz MD: Connected Men's Sexual &amp; Reproductive Healthcare</h1>
+          <p class="slide-subtitle">Translating four core healthcare gaps into a preventative, clinically guided, measurable, and partner-inclusive digital platform.</p>
+        </div>
+        <div class="slide-counter">Slide 1 / 5 &middot; Use &larr; &rarr; keys</div>
+      </div>
+
+      <div class="grid-4">
+        <div class="problem-card">
+          <div class="problem-num">Problem 01 &middot; Preventative Gap</div>
+          <div style="font-weight:700; font-size:15px;">Reactive Healthcare</div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">Men seek help only after serious symptoms appear, missing early evaluation and long-term reproductive risk detection.</p>
+          <div class="solution-box">
+            <strong>Proactive Healthcare Solution</strong>
+            Preventative assessment workflows, men's health education, periodic check-up reminders &amp; historical baselines.
+          </div>
+        </div>
+
+        <div class="problem-card">
+          <div class="problem-num">Problem 02 &middot; Fragmentation</div>
+          <div style="font-weight:700; font-size:15px;">Unaddressed Root Causes</div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">Conventional care treats isolated physical symptoms while overlooking stress, sleep, lifestyle &amp; psychological factors.</p>
+          <div class="solution-box">
+            <strong>Holistic Assessment Solution</strong>
+            Dynamic conversational AI + conditional questioning + doctor-approved RAG knowledge + structured clinical review.
+          </div>
+        </div>
+
+        <div class="problem-card">
+          <div class="problem-num">Problem 03 &middot; Data Gap</div>
+          <div style="font-weight:700; font-size:15px;">No Measurable Progress</div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">Patients struggle to track subtle improvements over time, leading to drop-off and discontinued care plans.</p>
+          <div class="solution-box">
+            <strong>Continuous Engagement Solution</strong>
+            Personalised progress dashboard, historical score comparisons, adherence tracking &amp; discreet consent reminders.
+          </div>
+        </div>
+
+        <div class="problem-card">
+          <div class="problem-num">Problem 04 &middot; Isolation</div>
+          <div style="font-weight:700; font-size:15px;">Missing Partner Support</div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">Sexual health affects intimate relationships, yet standard care offers no privacy-safe space for partner education.</p>
+          <div class="solution-box">
+            <strong>Partner-Inclusive Solution</strong>
+            Optional couple education, joint consultation scheduling, separate auth &amp; strict consent-controlled sharing.
+          </div>
+        </div>
+      </div>
+
+      <div class="journey-strip">
+        <div class="card-title" style="margin-bottom:12px;">
+          <span>6-Stage Connected Digital Healthcare Journey</span>
+          <span class="badge badge-teal">End-to-End Platform Flow</span>
+        </div>
+        <div class="grid-6">
+          <div class="stage-card">
+            <div class="stage-num">Stage 1</div>
+            <div class="stage-name">Discover</div>
+            <div class="stage-desc">Explore clinician-approved men's health guides &amp; risk tools.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-num">Stage 2</div>
+            <div class="stage-name">Assess</div>
+            <div class="stage-desc">Dynamic conversational intake across physical, stress &amp; sleep.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-num">Stage 3</div>
+            <div class="stage-name">Review</div>
+            <div class="stage-desc">Structured patient summary reviewed by a qualified doctor.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-num">Stage 4</div>
+            <div class="stage-name">Care</div>
+            <div class="stage-desc">Clinician-approved care plan, Rx &amp; behavioral referrals.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-num">Stage 5</div>
+            <div class="stage-name">Monitor</div>
+            <div class="stage-desc">Track symptom trends, energy, sleep &amp; treatment adherence.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-num">Stage 6</div>
+            <div class="stage-name">Support</div>
+            <div class="stage-desc">Follow-up reminders &amp; optional consent-gated partner support.</div>
+          </div>
+        </div>
+
+        <div class="safety-banner">
+          <span class="badge badge-teal">Clinical Safety &amp; Privacy Principle</span>
+          <span>AI assists strictly with information retrieval (RAG), patient communication, and assessment organisation — <strong>never independent diagnosis or prescribing</strong>. Qualified doctors retain final clinical authority, and partner access requires explicit informed consent.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PATIENT FLOWS (DISCOVER, CONVERSATIONAL AI ASSESSMENT, PARTNER SUPPORT) -->
+    <section class="slide" data-index="1">
+      <div class="slide-top">
+        <div>
+          <div class="slide-eyebrow">Wireframe Set A &middot; Patient Acquisition &amp; Intake</div>
+          <h1 class="slide-title">Discover, Holistic AI Assessment &amp; Partner Consent Wireframes</h1>
+          <p class="slide-subtitle">Switch between the three core pre-care and support screens to inspect layout structure and clinical safeguards.</p>
+        </div>
+        <div class="slide-counter">Slide 2 / 5</div>
+      </div>
+
+      <div class="wire-browser">
+        <div class="wire-browser-bar">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="window-dots"><span></span><span></span><span></span></div>
+            <div class="url-bar" id="patientFlowUrl">app.raazmd.com/assess/conversational</div>
+          </div>
+          <div class="sub-tabs" id="patientFlowTabs">
+            <button class="sub-tab-btn" data-pflow="discover">1. Discover &amp; Preventative</button>
+            <button class="sub-tab-btn active" data-pflow="assess">2. Holistic AI Assessment</button>
+            <button class="sub-tab-btn" data-pflow="partner">3. Partner-Inclusive Controls</button>
+          </div>
+        </div>
+
+        <!-- View 1: Discover -->
+        <div id="pflow-discover" class="pflow-panel" style="display:none; padding:20px;">
+          <div class="grid-2" style="margin-bottom:16px; align-items:center;">
+            <div class="wire-card" style="background:var(--surface-muted);">
+              <span class="badge badge-teal" style="margin-bottom:8px;">Proactive Health Check</span>
+              <h2 style="font-size:20px; margin-bottom:8px;">Understand your reproductive &amp; vitality health before symptoms escalate.</h2>
+              <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">Take a 5-minute clinician-designed baseline assessment covering physical health, stress, sleep, and lifestyle risk factors.</p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn-primary" onclick="switchPatientFlow('assess')">Start Preventative Assessment &rarr;</button>
+                <button class="btn-outline" onclick="showToast('Opened Doctor-Reviewed Men\'s Health Library')">Browse Clinical Guides</button>
+              </div>
+            </div>
+            <div class="wire-card">
+              <div class="card-title"><span>Preventative Check-up Reminders</span><span class="badge badge-green">Active Consent</span></div>
+              <div style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;">
+                <div class="toggle-row">
+                  <div><strong>Quarterly Baseline Re-check</strong><div style="font-size:11px; color:var(--text-muted);">Compare energy, sleep &amp; stress indicators</div></div>
+                  <span class="badge badge-teal">Next: 14 Days</span>
+                </div>
+                <div class="toggle-row">
+                  <div><strong>Preventative Metabolic &amp; Hormonal Screen</strong><div style="font-size:11px; color:var(--text-muted);">Recommended for age 30+ routine care</div></div>
+                  <span class="badge badge-amber">Due Soon</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-title"><span>Doctor-Approved Education Hub (RAG Knowledge Base)</span><span class="badge badge-slate">Reviewed by Medical Board</span></div>
+          <div class="grid-3">
+            <div class="wire-card">
+              <span class="badge badge-blue">Stress &amp; Sleep</span>
+              <h4 style="margin:8px 0 4px; font-size:14px;">How Cortisol &amp; Poor Sleep Affect Sexual Health</h4>
+              <p style="font-size:12px; color:var(--text-secondary);">Evidence-based guide explaining mind-body links and early warning signs.</p>
+            </div>
+            <div class="wire-card">
+              <span class="badge badge-teal">Preventative Care</span>
+              <h4 style="margin:8px 0 4px; font-size:14px;">Annual Reproductive Health Checklist for Men</h4>
+              <p style="font-size:12px; color:var(--text-secondary);">Key screening markers, lifestyle baselines, and when to consult a specialist.</p>
+            </div>
+            <div class="wire-card">
+              <span class="badge badge-purple">Relationship</span>
+              <h4 style="margin:8px 0 4px; font-size:14px;">Communicating Openly With Your Partner</h4>
+              <p style="font-size:12px; color:var(--text-secondary);">Practical conversation frameworks without stigma or clinical jargon.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 2: Conversational Assessment -->
+        <div id="pflow-assess" class="pflow-panel">
+          <div class="chat-layout">
+            <!-- Left Progress Stages -->
+            <div class="chat-stages">
+              <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em;">Prompt-Chained Stages</div>
+              <div class="stage-step done">
+                <strong>1. Baseline &amp; History</strong>
+                <div style="color:var(--success); font-size:11px;">Completed &middot; Age, meds, vitals</div>
+              </div>
+              <div class="stage-step done">
+                <strong>2. Symptom Context</strong>
+                <div style="color:var(--success); font-size:11px;">Completed &middot; Duration &amp; onset</div>
+              </div>
+              <div class="stage-step current">
+                <strong>3. Stress, Sleep &amp; Lifestyle</strong>
+                <div style="color:var(--primary); font-size:11px;">In Progress &middot; Conditional branching</div>
+              </div>
+              <div class="stage-step">
+                <strong>4. Clinical Rule Check</strong>
+                <div style="color:var(--text-muted); font-size:11px;">Pending &middot; Missing-info validation</div>
+              </div>
+              <div class="stage-step">
+                <strong>5. Doctor Summary</strong>
+                <div style="color:var(--text-muted); font-size:11px;">Queued for Physician Review</div>
+              </div>
+            </div>
+
+            <!-- Middle Conversational Engine -->
+            <div class="chat-stream">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px;">
+                <strong style="font-size:13.5px;">Dynamic Conversational Assessment Engine</strong>
+                <span class="badge badge-blue">RAG + Clinical Guardrails Active</span>
+              </div>
+
+              <div class="bubble bubble-ai">
+                <div style="font-size:11px; font-weight:700; color:var(--primary); margin-bottom:3px;">Raaz Clinical Assistant</div>
+                You mentioned symptoms started around 3 months ago. To help your doctor see the full picture, how has your <strong>sleep quality and work stress</strong> been over that same period?
+              </div>
+
+              <div class="bubble bubble-user">
+                Sleeping roughly 5 hours a night due to work deadlines, and feeling drained most mornings.
+              </div>
+
+              <div class="rag-callout">
+                <strong>Approved Knowledge Retrieved (RAG · Doc ID #MED-204):</strong> Chronic sleep restriction (&lt;6 hrs) and elevated stress commonly impact hormonal balance and vascular response. <em>Note: Shared for education only — your clinician will evaluate root causes.</em>
+              </div>
+
+              <div class="bubble bubble-ai">
+                <div style="font-size:11px; font-weight:700; color:var(--primary); margin-bottom:5px;">Conditional Follow-Up Question</div>
+                Are you currently taking any blood pressure, sleep, or anxiety medications?
+                <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                  <button class="filter-chip" onclick="showToast('Recorded: No current medications')">No medications</button>
+                  <button class="filter-chip active" onclick="showToast('Opened medication checklist')">Yes, select from list</button>
+                  <button class="filter-chip" onclick="showToast('Flagged for doctor clarification')">Not sure</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Live Structured Summary -->
+            <div class="chat-summary-rail">
+              <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em;">Live Clinical Profile Preview</div>
+              <div class="drawer-section">
+                <h5>Extracted Holistic Signals</h5>
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                  <div>&bull; <strong>Onset:</strong> Gradual (~3 months)</div>
+                  <div>&bull; <strong>Sleep:</strong> ~5 hrs/night <span class="badge badge-amber">Risk Factor</span></div>
+                  <div>&bull; <strong>Stress:</strong> High occupational load</div>
+                  <div>&bull; <strong>Activity:</strong> Sedentary (&lt;1x/wk)</div>
+                </div>
+              </div>
+              <div class="drawer-section">
+                <h5>Clinical Rule Engine Flags</h5>
+                <span class="badge badge-purple" style="margin-bottom:4px;">Behavioral Referral Candidate</span>
+                <div style="color:var(--text-secondary);">Sleep/stress correlation detected. Pending medication check before routing to Dr. review.</div>
+              </div>
+              <button class="btn-primary" style="width:100%;" onclick="showToast('Structured Summary packaged for Doctor Review Queue')">Preview Doctor Summary</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 3: Partner Support -->
+        <div id="pflow-partner" class="pflow-panel" style="display:none; padding:20px;">
+          <div class="grid-2">
+            <div class="wire-card">
+              <div class="card-title">
+                <span>Partner Privacy &amp; Consent Controls</span>
+                <span class="badge badge-green">Patient-Owned Vault</span>
+              </div>
+              <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">Partner accounts have <strong>separate authentication</strong>. Medical history, AI transcripts, and prescriptions are never shared unless explicitly toggled on below.</p>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div class="toggle-row">
+                  <div>
+                    <strong>Couple Educational Resources</strong>
+                    <div style="font-size:11px; color:var(--text-muted);">Share relationship communication &amp; awareness guides</div>
+                  </div>
+                  <div class="switch-pill on" onclick="this.classList.toggle('on'); showToast('Updated Partner Education sharing')"></div>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <strong>Joint Consultation Invites</strong>
+                    <div style="font-size:11px; color:var(--text-muted);">Allow partner to join scheduled couple sessions</div>
+                  </div>
+                  <div class="switch-pill on" onclick="this.classList.toggle('on'); showToast('Updated Joint Session access')"></div>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <strong>Private Assessment &amp; Medical Records</strong>
+                    <div style="font-size:11px; color:var(--text-muted);">Locked by default — never auto-shared</div>
+                  </div>
+                  <div class="switch-pill" onclick="this.classList.toggle('on'); showToast('Explicit medical record consent toggled')"></div>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <strong>Prescription &amp; Lab PDFs</strong>
+                    <div style="font-size:11px; color:var(--text-muted);">Strict confidential scope</div>
+                  </div>
+                  <div class="switch-pill" onclick="this.classList.toggle('on'); showToast('Updated Rx visibility')"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="wire-card" style="background:var(--surface-muted);">
+              <div class="card-title">
+                <span>Partner Portal Preview (What Partner Sees)</span>
+                <span class="badge badge-purple">Separate Auth Token</span>
+              </div>
+              <div class="drawer-section" style="margin-bottom:10px;">
+                <h5>Authorized Shared Modules</h5>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                  <div>1. <strong>Couple Guide:</strong> Understanding Stress &amp; Intimacy Together</div>
+                  <div>2. <strong>Upcoming Joint Session:</strong> Thu, 6:30 PM with Dr. Arjun Mehta</div>
+                  <div>3. <strong>Support Tips:</strong> Non-judgmental communication prompts</div>
+                </div>
+              </div>
+              <div class="drawer-section" style="border-style:dashed;">
+                <h5>Restricted Clinical Data (Hidden)</h5>
+                <div style="color:var(--text-muted);">Patient intake transcripts, symptom scores, medications, and prescriptions are <strong>masked</strong> under patient consent rules.</div>
+              </div>
+              <div style="margin-top:12px; display:flex; gap:8px;">
+                <button class="btn-primary" onclick="showToast('Sent encrypted partner invite link')">Invite Partner via Email</button>
+                <button class="btn-outline" onclick="showToast('All partner permissions revoked')">Revoke All Access</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: PATIENT PORTAL DASHBOARD (5 SECTIONS) -->
+    <section class="slide" data-index="2">
+      <div class="slide-top">
+        <div>
+          <div class="slide-eyebrow">Wireframe Set B &middot; Patient Engagement &amp; Progress</div>
+          <h1 class="slide-title">Patient Dashboard Wireframe (5 Proposed Sections)</h1>
+          <p class="slide-subtitle">Making men's health progress visible through longitudinal indicators, adherence tracking, appointments, and consent-based reminders.</p>
+        </div>
+        <div class="slide-counter">Slide 3 / 5</div>
+      </div>
+
+      <div class="wire-browser">
+        <div class="wire-browser-bar">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="window-dots"><span></span><span></span><span></span></div>
+            <div class="url-bar">portal.raazmd.com/dashboard</div>
+          </div>
+          <span class="badge badge-teal">Patient View &middot; Rohan K. (ID #PT-4082)</span>
+        </div>
+
+        <div class="dash-shell" style="min-height:530px;">
+          <aside class="dash-sidebar">
+            <div>
+              <div class="dash-brand">
+                <div class="dash-brand-title">Raaz MD <span class="badge badge-slate">Patient</span></div>
+              </div>
+              <div class="dash-nav" id="patientDashNav">
+                <button class="dash-nav-item active" data-pdash="overview">1. Health Overview <span class="nav-count">4</span></button>
+                <button class="dash-nav-item" data-pdash="progress">2. Progress Tracking <span class="nav-count">+24%</span></button>
+                <button class="dash-nav-item" data-pdash="plan">3. Treatment Plan <span class="nav-count">86%</span></button>
+                <button class="dash-nav-item" data-pdash="appointments">4. Appointments <span class="nav-count">2</span></button>
+                <button class="dash-nav-item" data-pdash="followups">5. Follow-ups <span class="nav-count">1 Due</span></button>
+              </div>
+            </div>
+
+            <div class="dash-user-card">
+              <div style="font-weight:700;">Rohan Kapoor</div>
+              <div style="font-size:11px; color:var(--text-muted);">Care Plan: Holistic Vitality &amp; Sleep</div>
+              <div style="margin-top:6px;"><span class="badge badge-green">Clinician Verified</span></div>
+            </div>
+          </aside>
+
+          <div class="dash-main" id="patientDashMain">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: INTERNAL OPERATIONS & CLINICAL DASHBOARD (ALL 8 TABS) -->
+    <section class="slide" data-index="3">
+      <div class="slide-top">
+        <div>
+          <div class="slide-eyebrow">Wireframe Set C &middot; Doctors &amp; Internal Operations</div>
+          <h1 class="slide-title">Internal Clinical &amp; Operations Dashboard (8 Interactive Tabs)</h1>
+          <p class="slide-subtitle">Light-themed workspace combining clinical workflows (Doctor Review, Rx Approval) with backend observability (AI Quality &amp; System Health). Click any tab or table row.</p>
+        </div>
+        <div class="slide-counter">Slide 4 / 5</div>
+      </div>
+
+      <div class="wire-browser">
+        <div class="wire-browser-bar">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="window-dots"><span></span><span></span><span></span></div>
+            <div class="url-bar" id="internalDashUrl">ops.raazmd.com/overview</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge badge-green">API: 99.98% Healthy</span>
+            <span class="badge badge-amber">7 Pending Doctor Reviews</span>
+          </div>
+        </div>
+
+        <div class="dash-shell">
+          <aside class="dash-sidebar">
+            <div>
+              <div class="dash-brand">
+                <div class="dash-brand-title">Raaz MD Ops <span class="badge badge-blue">RBAC</span></div>
+              </div>
+              <div class="dash-nav" id="internalNav">
+                <button class="dash-nav-item active" data-itab="overview">1. Overview</button>
+                <button class="dash-nav-item" data-itab="patients">2. Patient Management <span class="nav-count">1,248</span></button>
+                <button class="dash-nav-item" data-itab="consultations">3. Consultations <span class="nav-count">7</span></button>
+                <button class="dash-nav-item" data-itab="prescriptions">4. Prescription Mgmt <span class="nav-count">5</span></button>
+                <button class="dash-nav-item" data-itab="ai">5. AI &amp; Quality <span class="nav-count">3 Alerts</span></button>
+                <button class="dash-nav-item" data-itab="followups">6. Follow-ups <span class="nav-count">14</span></button>
+                <button class="dash-nav-item" data-itab="system">7. System Health <span class="nav-count">1 Warn</span></button>
+                <button class="dash-nav-item" data-itab="analytics">8. Analytics &amp; Reports</button>
+              </div>
+            </div>
+
+            <div class="dash-user-card">
+              <div style="font-weight:700;">Dr. Arjun Mehta</div>
+              <div style="font-size:11px; color:var(--text-muted);">Role: Senior Clinician &amp; Reviewer</div>
+              <div style="font-size:10.5px; color:var(--primary); margin-top:4px;">Final Rx Authority Enabled</div>
+            </div>
+          </aside>
+
+          <div class="dash-main" id="internalDashMain">
+            <!-- Populated dynamically per tab -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: BACKEND MODULAR MONOLITH & POSTGRESQL SCHEMA -->
+    <section class="slide" data-index="4">
+      <div class="slide-top">
+        <div>
+          <div class="slide-eyebrow">System Architecture &amp; Data Integrity</div>
+          <h1 class="slide-title">Modular Backend Services &amp; PostgreSQL Relationship Mapping</h1>
+          <p class="slide-subtitle">Clean separation of responsibilities in a modular monolith, backed by ACID relational integrity, Redis async queues, and private S3 storage.</p>
+        </div>
+        <div class="slide-counter">Slide 5 / 5</div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="arch-box">
+          <div class="card-title"><span>1. Auth &amp; Role Management</span><span class="badge badge-slate">RBAC</span></div>
+          <p style="font-size:12px; color:var(--text-secondary);">Strict access boundaries for Doctors, Admins, Authorised Staff, Patients &amp; isolated Partner accounts.</p>
+        </div>
+        <div class="arch-box">
+          <div class="card-title"><span>2. Patient Service</span><span class="badge badge-teal">Core</span></div>
+          <p style="font-size:12px; color:var(--text-secondary);">Patient profiles, longitudinal medical history, holistic assessments &amp; consent preferences.</p>
+        </div>
+        <div class="arch-box">
+          <div class="card-title"><span>3. Consultation Service</span><span class="badge badge-blue">Workflow</span></div>
+          <p style="font-size:12px; color:var(--text-secondary);">Consultation lifecycle, video/call status, uploaded lab reports (S3 refs) &amp; clinician notes.</p>
+        </div>
+        <div class="arch-box">
+          <div class="card-title"><span>4. AI Processing Service</span><span class="badge badge-purple">Async</span></div>
+          <p style="font-size:12px; color:var(--text-secondary);">Consultation transcription, RAG summaries &amp; missing-info checks — flagged for mandatory doctor review.</p>
+        </div>
+        <div class="arch-box">
+          <div class="card-title"><span>5. Prescription Service</span><span class="badge badge-green">Audited</span></div>
+          <p style="font-size:12px; color:var(--text-secondary);">Drafts, explicit doctor approval timestamps, version history &amp; immutable audit states.</p>
+        </div>
+        <div class="arch-box">
+          <div class="card-title"><span>6. Notification &amp; 7. Monitoring</span><span class="badge badge-amber">Ops</span></div>
+          <p style="font-size:12px; color:var(--text-secondary);">WhatsApp/Email/In-app delivery + operational KPIs, failed job tracking &amp; system alerts.</p>
+        </div>
+      </div>
+
+      <div class="wire-card" style="margin-bottom:16px;">
+        <div class="card-title">
+          <span>PostgreSQL Core Entity Relationship Chain (Strict Referential Traceability)</span>
+          <span class="badge badge-teal">Primary Relational Store</span>
+        </div>
+        <div class="erd-chain">
+          <div class="erd-node">
+            <div class="erd-head">patients</div>
+            <div class="erd-fields">PK id<br>user_id (FK)<br>consent_flags<br>baseline_profile</div>
+          </div>
+          <div class="erd-arrow">&rarr;</div>
+          <div class="erd-node">
+            <div class="erd-head">assessments</div>
+            <div class="erd-fields">PK id<br>FK patient_id<br>holistic_scores<br>risk_flags</div>
+          </div>
+          <div class="erd-arrow">&rarr;</div>
+          <div class="erd-node">
+            <div class="erd-head">consultations</div>
+            <div class="erd-fields">PK id<br>FK patient_id<br>FK doctor_id<br>status, call_ref</div>
+          </div>
+          <div class="erd-arrow">&rarr;</div>
+          <div class="erd-node">
+            <div class="erd-head">ai_summaries</div>
+            <div class="erd-fields">PK id<br>FK consultation_id<br>doctor_notes<br>confidence, reviewed</div>
+          </div>
+          <div class="erd-arrow">&rarr;</div>
+          <div class="erd-node">
+            <div class="erd-head">prescriptions</div>
+            <div class="erd-fields">PK id<br>FK consultation_id<br>FK approved_by_doc<br>version, approved_at</div>
+          </div>
+          <div class="erd-arrow">&rarr;</div>
+          <div class="erd-node">
+            <div class="erd-head">rx_items</div>
+            <div class="erd-fields">PK id<br>FK prescription_id<br>medication, dose<br>duration, notes</div>
+          </div>
+          <div class="erd-arrow">&rarr;</div>
+          <div class="erd-node">
+            <div class="erd-head">notifications</div>
+            <div class="erd-fields">PK id<br>FK patient_id<br>channel, status<br>sent_at, retry_cnt</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="wire-card">
+          <div class="card-title"><span>Why PostgreSQL over MongoDB?</span><span class="badge badge-green">ACID</span></div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">Clinical workflows connect patients, doctors, consultations, and prescriptions with strict foreign-key consistency, multi-step transactions, and tamper-evident prescription approval audit trails.</p>
+        </div>
+        <div class="wire-card">
+          <div class="card-title"><span>Private S3 + Metadata Pattern</span><span class="badge badge-blue">Security</span></div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">Consultation audio recordings, lab PDFs, and generated prescription documents reside in encrypted private object storage (S3); PostgreSQL stores only signed references and metadata.</p>
+        </div>
+        <div class="wire-card">
+          <div class="card-title"><span>Redis + Modular Monolith</span><span class="badge badge-amber">Pragmatic Scale</span></div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">Redis handles caching and background workers (AI transcription/summarisation &amp; notification retries). Modular boundaries allow future service extraction without early microservice overhead.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast-note" id="toastNote"></div>
+
+  <script>
+    // ---------- SLIDE NAVIGATION ----------
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const slidePills = Array.from(document.querySelectorAll('.slide-pill'));
+    const prevBtn = document.getElementById('prevSlide');
+    const nextBtn = document.getElementById('nextSlide');
+    let currentSlide = 0;
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides.forEach((s, i) => s.classList.toggle('active', i === index));
+      slidePills.forEach((p, i) => p.classList.toggle('active', i === index));
+      currentSlide = index;
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === slides.length - 1;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    slidePills.forEach(pill => {
+      pill.addEventListener('click', () => goToSlide(Number(pill.dataset.slide)));
+    });
+    prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+    });
+
+    // ---------- WIREFRAME STYLE TOGGLE ----------
+    const wfToggle = document.getElementById('wireframeToggle');
+    const modeLabel = document.getElementById('modeLabel');
+    wfToggle.addEventListener('click', () => {
+      document.body.classList.toggle('wireframe-mode');
+      const isWf = document.body.classList.contains('wireframe-mode');
+      modeLabel.textContent = isWf ? 'Blueprint Wireframe' : 'Light UI View';
+      showToast(isWf ? 'Switched to Blueprint Wireframe Mode' : 'Switched to Clean Light UI View');
+    });
+
+    // ---------- TOAST HELPER ----------
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toastNote');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    // ---------- SLIDE 2: PATIENT FLOW SWITCHER ----------
+    const flowUrls = {
+      discover: 'app.raazmd.com/discover/preventative-care',
+      assess: 'app.raazmd.com/assess/conversational',
+      partner: 'app.raazmd.com/settings/partner-consent'
+    };
+
+    function switchPatientFlow(key) {
+      document.querySelectorAll('#patientFlowTabs .sub-tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.pflow === key);
+      });
+      document.querySelectorAll('.pflow-panel').forEach(p => {
+        p.style.display = p.id === `pflow-${key}` ? 'block' : 'none';
+      });
+      document.getElementById('patientFlowUrl').textContent = flowUrls[key];
+    }
+
+    document.querySelectorAll('#patientFlowTabs .sub-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchPatientFlow(btn.dataset.pflow));
+    });
+
+    // ---------- SLIDE 3: PATIENT PORTAL DASHBOARD (5 SECTIONS) ----------
+    const patientDashViews = {
+      overview: `
+        <div class="dash-topbar">
+          <div>
+            <h3 style="font-size:17px;">1. Health Overview</h3>
+            <span style="font-size:12px; color:var(--text-muted);">Latest Holistic Assessment &middot; Updated 2 days ago</span>
+          </div>
+          <button class="btn-primary" onclick="showToast('Started periodic 14-day check-in')">Complete Weekly Check-in</button>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-card"><div class="kpi-label">Overall Readiness</div><div class="kpi-val">76 / 100</div><div class="kpi-delta" style="color:var(--success);">&uarr; +14 pts vs Baseline</div></div>
+          <div class="kpi-card"><div class="kpi-label">Energy Score</div><div class="kpi-val">7.4 / 10</div><div class="kpi-delta">Steady improvement</div></div>
+          <div class="kpi-card"><div class="kpi-label">Sleep Quality</div><div class="kpi-val">6.8 hrs</div><div class="kpi-delta" style="color:var(--success);">&uarr; +1.3 hrs/night</div></div>
+          <div class="kpi-card"><div class="kpi-label">Stress Load</div><div class="kpi-val">Moderate</div><div class="kpi-delta">Down from High</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="wire-card">
+            <div class="card-title"><span>Holistic Indicator Breakdown</span><span class="badge badge-teal">Clinician Tracked</span></div>
+            <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px;">
+              <div>Physical Vitality (78%)<div class="bar-track"><div class="bar-fill" style="width:78%;"></div></div></div>
+              <div>Sleep Recovery (72%)<div class="bar-track"><div class="bar-fill" style="width:72%;"></div></div></div>
+              <div>Stress Resilience (64%)<div class="bar-track"><div class="bar-fill" style="width:64%;"></div></div></div>
+              <div>Treatment Adherence (86%)<div class="bar-track"><div class="bar-fill" style="width:86%;"></div></div></div>
+            </div>
+          </div>
+          <div class="wire-card">
+            <div class="card-title"><span>Active Care Summary</span><span class="badge badge-green">Approved by Dr. Mehta</span></div>
+            <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px;">Your latest review shows meaningful gains in sleep consistency and morning energy. Continue current routine through Week 8 before dosage reassessment.</p>
+            <div class="drawer-section">
+              <h5>Partner Support Status</h5>
+              <span>Couple Education Enabled &middot; Medical Records Private</span>
+            </div>
+          </div>
+        </div>
+      `,
+      progress: `
+        <div class="dash-topbar">
+          <div>
+            <h3 style="font-size:17px;">2. Progress Tracking</h3>
+            <span style="font-size:12px; color:var(--text-muted);">Historical assessment comparisons across 8 weeks</span>
+          </div>
+          <span class="badge badge-green">+24% Composite Improvement</span>
+        </div>
+        <div class="wire-card">
+          <div class="card-title"><span>Longitudinal Progress Chart (Baseline &rarr; Week 8)</span><span class="badge badge-blue">Patient-Reported Outcomes</span></div>
+          <svg viewBox="0 0 640 185" style="width:100%; height:185px; background:var(--surface-muted); border:1px solid var(--border); border-radius:8px; padding:8px;">
+            <line x1="45" y1="30" x2="610" y2="30" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="45" y1="75" x2="610" y2="75" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="45" y1="120" x2="610" y2="120" stroke="#e2e8f0" stroke-dasharray="4"/>
+            <line x1="45" y1="155" x2="610" y2="155" stroke="#cbd5e1"/>
+            <text x="10" y="34" font-size="10" fill="#64748b">100</text>
+            <text x="15" y="79" font-size="10" fill="#64748b">75</text>
+            <text x="15" y="124" font-size="10" fill="#64748b">50</text>
+            <text x="55" y="172" font-size="10" fill="#64748b">Baseline</text>
+            <text x="200" y="172" font-size="10" fill="#64748b">Week 2</text>
+            <text x="345" y="172" font-size="10" fill="#64748b">Week 4</text>
+            <text x="485" y="172" font-size="10" fill="#64748b">Week 6</text>
+            <text x="580" y="172" font-size="10" fill="#64748b">Wk 8</text>
+            <!-- Vitality line -->
+            <polyline fill="none" stroke="#0f766e" stroke-width="3" points="70,122 215,105 360,84 500,68 595,54"/>
+            <!-- Sleep line -->
+            <polyline fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5,4" points="70,134 215,116 360,96 500,82 595,70"/>
+            <circle cx="70" cy="122" r="4.5" fill="#0f766e"/>
+            <circle cx="215" cy="105" r="4.5" fill="#0f766e"/>
+            <circle cx="360" cy="84" r="4.5" fill="#0f766e"/>
+            <circle cx="500" cy="68" r="4.5" fill="#0f766e"/>
+            <circle cx="595" cy="54" r="5" fill="#0f766e"/>
+            <rect x="420" y="10" width="10" height="10" fill="#0f766e" rx="2"/><text x="435" y="19" font-size="10" fill="#334155">Vitality Index</text>
+            <rect x="520" y="10" width="10" height="10" fill="#2563eb" rx="2"/><text x="535" y="19" font-size="10" fill="#334155">Sleep Score</text>
+          </svg>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Assessment Date</th><th>Vitality</th><th>Sleep (hrs)</th><th>Stress</th><th>Clinician Review</th></tr></thead>
+            <tbody>
+              <tr><td>Nov 28 (Week 8)</td><td>76 / 100</td><td>6.8 hrs</td><td><span class="badge badge-teal">Moderate</span></td><td><span class="badge badge-green">Reviewed</span></td></tr>
+              <tr><td>Nov 14 (Week 6)</td><td>69 / 100</td><td>6.4 hrs</td><td><span class="badge badge-amber">Elevated</span></td><td><span class="badge badge-green">Reviewed</span></td></tr>
+              <tr><td>Oct 03 (Baseline)</td><td>52 / 100</td><td>5.1 hrs</td><td><span class="badge badge-red">High</span></td><td><span class="badge badge-green">Reviewed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      `,
+      plan: `
+        <div class="dash-topbar">
+          <div>
+            <h3 style="font-size:17px;">3. Clinician-Approved Treatment Plan</h3>
+            <span style="font-size:12px; color:var(--text-muted);">Prescription v1.2 &amp; Lifestyle Protocol &middot; Signed by Dr. Arjun Mehta</span>
+          </div>
+          <button class="btn-outline" onclick="showToast('Downloaded signed Rx PDF from Private S3')">Download Rx PDF</button>
+        </div>
+        <div class="grid-2">
+          <div class="wire-card">
+            <div class="card-title"><span>Approved Care Components</span><span class="badge badge-green">Active</span></div>
+            <div style="display:flex; flex-direction:column; gap:8px; font-size:12.5px;">
+              <div class="drawer-section"><h5>Clinical Prescription</h5><div>Daily targeted regimen (Evening) &middot; <strong>86% Adherence</strong></div></div>
+              <div class="drawer-section"><h5>Sleep &amp; Cortisol Protocol</h5><div>Fixed 11:00 PM wind-down + magnesium-rich nutrition guidance</div></div>
+              <div class="drawer-section"><h5>Behavioral Support Referral</h5><div>Optional 2x stress-coaching check-ins scheduled</div></div>
+            </div>
+          </div>
+          <div class="wire-card">
+            <div class="card-title"><span>This Week's Adherence Log</span><span class="badge badge-teal">6 / 7 Days</span></div>
+            <div style="display:flex; gap:6px; margin:12px 0;">
+              <span class="badge badge-green">Mon &check;</span>
+              <span class="badge badge-green">Tue &check;</span>
+              <span class="badge badge-green">Wed &check;</span>
+              <span class="badge badge-green">Thu &check;</span>
+              <span class="badge badge-amber">Fri Missed</span>
+              <span class="badge badge-green">Sat &check;</span>
+              <span class="badge badge-green">Sun &check;</span>
+            </div>
+            <button class="btn-primary" onclick="showToast('Logged today\'s adherence check-in')">Log Today as Completed</button>
+          </div>
+        </div>
+      `,
+      appointments: `
+        <div class="dash-topbar">
+          <div>
+            <h3 style="font-size:17px;">4. Appointments</h3>
+            <span style="font-size:12px; color:var(--text-muted);">Individual clinical consults &amp; optional joint partner sessions</span>
+          </div>
+          <button class="btn-primary" onclick="showToast('Opened consultation booking calendar')">+ Book Follow-up Consult</button>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Date &amp; Time</th><th>Clinician</th><th>Session Type</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Dec 05, 6:30 PM</td><td>Dr. Arjun Mehta</td><td>Week-8 Progress Review <span class="badge badge-purple">Joint Partner Opt-in</span></td>
+                <td><span class="badge badge-blue">Upcoming</span></td>
+                <td><button class="btn-outline" onclick="showToast('Video room opens 10 mins before consult')">Join Link</button></td>
+              </tr>
+              <tr>
+                <td>Nov 04, 7:00 PM</td><td>Dr. Arjun Mehta</td><td>Initial Holistic Evaluation</td>
+                <td><span class="badge badge-green">Completed</span></td>
+                <td><button class="btn-outline" onclick="showToast('Viewed post-visit clinical summary')">View Notes</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `,
+      followups: `
+        <div class="dash-topbar">
+          <div>
+            <h3 style="font-size:17px;">5. Follow-ups &amp; Discreet Reminders</h3>
+            <span style="font-size:12px; color:var(--text-muted);">Privacy-first reminder channels with explicit user consent</span>
+          </div>
+          <span class="badge badge-amber">1 Pending Action</span>
+        </div>
+        <div class="grid-2">
+          <div class="wire-card">
+            <div class="card-title"><span>Pending Follow-up Tasks</span></div>
+            <div class="drawer-section" style="margin-bottom:8px;">
+              <h5>Due Today</h5>
+              <div>Complete 3-minute Week-8 Sleep &amp; Energy Check-in before Dec 05 consult.</div>
+              <button class="btn-primary" style="margin-top:8px;" onclick="showToast('Opened 3-minute check-in form')">Start Check-in</button>
+            </div>
+            <div class="drawer-section">
+              <h5>Completed</h5>
+              <div style="color:var(--text-muted);">Lab lipid panel uploaded to Private Vault (Nov 12).</div>
+            </div>
+          </div>
+          <div class="wire-card">
+            <div class="card-title"><span>Discreet Notification Preferences</span><span class="badge badge-green">Consent Saved</span></div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="toggle-row"><span><strong>WhatsApp (Discreet Mode)</strong><br><small style="color:var(--text-muted);">Generic message: "New update in Raaz portal"</small></span><div class="switch-pill on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><span><strong>Email Summaries</strong></span><div class="switch-pill on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><span><strong>In-App Push Notifications</strong></span><div class="switch-pill on" onclick="this.classList.toggle('on')"></div></div>
+            </div>
+          </div>
+        </div>
+      `
+    };
+
+    function renderPatientDash(key) {
+      document.querySelectorAll('#patientDashNav .dash-nav-item').forEach(b => {
+        b.classList.toggle('active', b.dataset.pdash === key);
+      });
+      document.getElementById('patientDashMain').innerHTML = patientDashViews[key];
+    }
+
+    document.querySelectorAll('#patientDashNav .dash-nav-item').forEach(btn => {
+      btn.addEventListener('click', () => renderPatientDash(btn.dataset.pdash));
+    });
+    renderPatientDash('overview');
+
+    // ---------- SLIDE 4: INTERNAL OPS & CLINICAL DASHBOARD (ALL 8 TABS) ----------
+    const internalData = {
+      overview: {
+        url: 'ops.raazmd.com/overview',
+        title: '1. Overview — Operational & Clinical Summary',
+        subtitle: 'Live visibility across doctor workflows, prescription turnaround, and notification health',
+        kpis: [
+          { label: 'Total Consultations (30d)', val: '412', delta: '+18% vs last month' },
+          { label: 'Pending Doctor Reviews', val: '7', delta: '3 flagged missing info', tone: 'amber' },
+          { label: 'Prescriptions Approved', val: '328', delta: '94.2% approval rate' },
+          { label: 'Avg Consult-to-Rx Time', val: '18 mins', delta: '-6 mins improvement' },
+          { label: 'Failed Notifications', val: '2', delta: 'Retry queue active', tone: 'red' }
+        ],
+        tableTitle: 'Priority Clinical Queue (Click row for Detail View)',
+        headers: ['Case ID', 'Patient', 'Stage', 'AI / Info Check', 'Status'],
+        rows: [
+          { id: 'CS-904', cols: ['CS-904', 'Rohan Kapoor', 'Consultation Done', 'Complete', '<span class="badge badge-amber">Pending Doc Review</span>'], detail: { title: 'Consultation CS-904', patient: 'Rohan Kapoor (#PT-4082)', doctor: 'Dr. Arjun Mehta', ai: '96% confidence summary ready. Holistic triggers: high stress + 5h sleep.', missing: 'None — ready for Rx draft.', action: 'Open Consultation & Draft Rx' } },
+          { id: 'CS-901', cols: ['CS-901', 'Vikram Nair', 'AI Summary Ready', 'Missing Meds', '<span class="badge badge-red">Missing Info Alert</span>'], detail: { title: 'Consultation CS-901', patient: 'Vikram Nair (#PT-4019)', doctor: 'Dr. S. Kulkarni', ai: '71% confidence — patient mentioned blood pressure pill without dosage.', missing: 'BP medication name & dosage required before Rx approval.', action: 'Request Patient Clarification' } },
+          { id: 'RX-518', cols: ['RX-518', 'Aditya Verma', 'Rx Draft v1.0', 'Verified', '<span class="badge badge-blue">Awaiting Approval</span>'], detail: { title: 'Prescription RX-518', patient: 'Aditya Verma (#PT-3994)', doctor: 'Dr. Arjun Mehta', ai: 'Consultation CS-898 reviewed & signed.', missing: 'Awaiting final digital signature timestamp.', action: 'Approve & Send Prescription' } },
+          { id: 'NT-220', cols: ['NT-220', 'Karan Gill', 'Notification', 'WhatsApp Bounce', '<span class="badge badge-red">Delivery Failed</span>'], detail: { title: 'Notification Job NT-220', patient: 'Karan Gill (#PT-3812)', doctor: 'System Queue', ai: 'WhatsApp webhook returned 429 timeout; Email fallback queued.', missing: 'Manual verify or trigger Email fallback.', action: 'Retry via Email Fallback' } }
+        ]
+      },
+      patients: {
+        url: 'ops.raazmd.com/patients',
+        title: '2. Patient Management',
+        subtitle: 'RBAC-protected search across profiles, longitudinal assessment history, and follow-up state',
+        kpis: [
+          { label: 'Active Patients', val: '1,248', delta: 'RBAC encrypted access' },
+          { label: 'Preventative Baseline Only', val: '318', delta: '25.4% proactive cohort' },
+          { label: 'Partner Consent Enabled', val: '194', delta: '15.5% opted-in' },
+          { label: 'Needs Follow-up', val: '14', delta: 'Flagged by cadence rules' }
+        ],
+        tableTitle: 'Patient Directory (Role-Based Access Logged)',
+        headers: ['Patient ID', 'Name', 'Assessments', 'Last Consult', 'Follow-up Status'],
+        rows: [
+          { id: 'PT-4082', cols: ['PT-4082', 'Rohan Kapoor', '4 holistic records', 'Nov 28, 2026', '<span class="badge badge-green">On Track</span>'], detail: { title: 'Patient #PT-4082 · Rohan Kapoor', patient: 'Age 34 · Consent: Couple Edu Only', doctor: 'Assigned: Dr. Arjun Mehta', ai: 'Vitality improved +24% across 4 assessments (Oct–Nov).', missing: 'Next scheduled consult: Dec 05, 6:30 PM.', action: 'View Full Assessment Timeline' } },
+          { id: 'PT-4019', cols: ['PT-4019', 'Vikram Nair', '2 records', 'Dec 01, 2026', '<span class="badge badge-amber">Pending Info</span>'], detail: { title: 'Patient #PT-4019 · Vikram Nair', patient: 'Age 41 · Consent: Individual Only', doctor: 'Assigned: Dr. S. Kulkarni', ai: 'Elevated stress & mild hypertension noted in intake.', missing: 'Awaiting current antihypertensive dosage.', action: 'Send Secure Follow-up Prompt' } },
+          { id: 'PT-3890', cols: ['PT-3890', 'Siddharth Rao', '3 records', 'Oct 18, 2026', '<span class="badge badge-red">Inactive (45d)</span>'], detail: { title: 'Patient #PT-3890 · Siddharth Rao', patient: 'Age 37 · Consent: Individual Only', doctor: 'Assigned: Dr. Arjun Mehta', ai: 'Missed Week-6 adherence check-in and Nov 15 follow-up.', missing: 'Discreet re-engagement reminder recommended.', action: 'Trigger Gentle Re-engagement' } }
+        ]
+      },
+      consultations: {
+        url: 'ops.raazmd.com/consultations',
+        title: '3. Consultations',
+        subtitle: 'Track scheduled, ongoing, completed & pending reviews — inspect assessment reports, doctor notes & AI summaries',
+        kpis: [
+          { label: 'Scheduled Today', val: '19', delta: '3 joint partner sessions' },
+          { label: 'Ongoing Live', val: '2', delta: 'WebRTC active' },
+          { label: 'Completed (Awaiting Review)', val: '7', delta: 'Avg wait: 11 mins' },
+          { label: 'Completed & Signed', val: '384', delta: 'This month' }
+        ],
+        tableTitle: 'Consultation Records',
+        headers: ['Consult ID', 'Patient', 'Doctor', 'Type', 'State'],
+        rows: [
+          { id: 'CS-904', cols: ['CS-904', 'Rohan Kapoor', 'Dr. A. Mehta', 'Video Consult', '<span class="badge badge-amber">Pending Review</span>'], detail: { title: 'Consultation CS-904', patient: 'Rohan Kapoor (#PT-4082)', doctor: 'Dr. Arjun Mehta', ai: 'AI Summary: Sleep increased to 6.8h; fatigue reduced. Recommends continuing regimen.', missing: 'Doctor Notes: "Confirm lab lipid values before refill."', action: 'Sign Notes & Create Rx Draft' } },
+          { id: 'CS-905', cols: ['CS-905', 'Devansh Shah', 'Dr. A. Mehta', 'Joint Couple Consult', '<span class="badge badge-blue">Ongoing</span>'], detail: { title: 'Consultation CS-905 (Live)', patient: 'Devansh Shah (#PT-4101)', doctor: 'Dr. Arjun Mehta', ai: 'Partner consent verified for educational Q&A only.', missing: 'Audio transcription streaming to Private S3.', action: 'Open Live Doctor Pad' } },
+          { id: 'CS-901', cols: ['CS-901', 'Vikram Nair', 'Dr. S. Kulkarni', 'Video Consult', '<span class="badge badge-red">Missing Info</span>'], detail: { title: 'Consultation CS-901', patient: 'Vikram Nair (#PT-4019)', doctor: 'Dr. S. Kulkarni', ai: 'AI Flag: Contraindication check incomplete without BP drug name.', missing: 'Hold Rx until medication verified.', action: 'Flag Missing Info to Patient' } }
+        ]
+      },
+      prescriptions: {
+        url: 'ops.raazmd.com/prescriptions',
+        title: '4. Prescription Management',
+        subtitle: 'Full traceability across drafts, doctor approvals, version history, and patient delivery status',
+        kpis: [
+          { label: 'Drafts In Progress', val: '5', delta: 'Clinician authoring' },
+          { label: 'Pending Final Approval', val: '4', delta: 'Requires doctor signature' },
+          { label: 'Approved & Sent (30d)', val: '328', delta: '100% doctor-signed' },
+          { label: 'Version Amendments', val: '11', delta: 'Audited in PostgreSQL' }
+        ],
+        tableTitle: 'Prescription Audit Ledger',
+        headers: ['Rx ID', 'Patient & Consult', 'Doctor', 'Version / Time', 'Status'],
+        rows: [
+          { id: 'RX-518', cols: ['RX-518', 'Aditya Verma (CS-898)', 'Dr. A. Mehta', 'v1.0 &middot; Draft', '<span class="badge badge-amber">Pending Approval</span>'], detail: { title: 'Rx RX-518 (Consultation CS-898)', patient: 'Aditya Verma (#PT-3994)', doctor: 'Dr. Arjun Mehta', ai: '2 items: Targeted therapy + Sleep hygiene protocol.', missing: 'Doctor approval timestamp will lock v1.0 in PostgreSQL.', action: 'Approve & Generate Signed PDF' } },
+          { id: 'RX-515', cols: ['RX-515', 'Rohan Kapoor (CS-889)', 'Dr. A. Mehta', 'v1.2 &middot; Nov 28, 14:22', '<span class="badge badge-green">Approved &amp; Sent</span>'], detail: { title: 'Rx RX-515 (Version 1.2)', patient: 'Rohan Kapoor (#PT-4082)', doctor: 'Dr. Arjun Mehta', ai: 'Approved Nov 28, 2026 at 14:22 IST. Delivered via Email &amp; Portal.', missing: 'Audit trail verified · S3 Ref #rx_515_v12.pdf', action: 'View Version Diff (v1.1 → v1.2)' } },
+          { id: 'RX-512', cols: ['RX-512', 'Manish Patel (CS-881)', 'Dr. S. Kulkarni', 'v1.0 &middot; Nov 27, 19:05', '<span class="badge badge-blue">Approved (Queued)</span>'], detail: { title: 'Rx RX-512', patient: 'Manish Patel (#PT-3910)', doctor: 'Dr. S. Kulkarni', ai: 'Signed by clinician. Notification worker dispatching PDF.', missing: 'No errors.', action: 'Resend Patient Notification' } }
+        ]
+      },
+      ai: {
+        url: 'ops.raazmd.com/ai-quality',
+        title: '5. AI & Quality Monitoring',
+        subtitle: 'Monitor transcription & summary jobs, low-confidence outputs, missing-info flags & doctor corrections',
+        kpis: [
+          { label: 'Summaries Processed (24h)', val: '64', delta: 'Avg 14s latency' },
+          { label: 'Low-Confidence Outputs', val: '3', delta: 'Below 80% threshold', tone: 'amber' },
+          { label: 'Doctor Edit Rate', val: '11.2%', delta: 'Feedback logged for QA' },
+          { label: 'Auto-Prescriptions', val: '0', delta: 'Hard-blocked by policy' }
+        ],
+        tableTitle: 'AI Processing & Quality Review Queue',
+        headers: ['Job ID', 'Consult', 'Confidence', 'Doctor Correction', 'QA Status'],
+        rows: [
+          { id: 'AI-772', cols: ['AI-772', 'CS-901 (V. Nair)', '71% (Low)', 'Pending QA', '<span class="badge badge-red">Low Confidence Alert</span>'], detail: { title: 'AI Job AI-772 · Transcription + Summary', patient: 'Vikram Nair (CS-901)', doctor: 'Reviewer: Dr. S. Kulkarni', ai: 'Audio noise caused ambiguous medication transcription ("aten..." vs "amlod...").', missing: 'Highlighted segment flagged for mandatory human verification.', action: 'Inspect Transcript & Correct' } },
+          { id: 'AI-770', cols: ['AI-770', 'CS-898 (A. Verma)', '94%', 'Minor edit (Stress)', '<span class="badge badge-green">QA Approved</span>'], detail: { title: 'AI Job AI-770', patient: 'Aditya Verma (CS-898)', doctor: 'Reviewer: Dr. Arjun Mehta', ai: 'Doctor adjusted stress severity from Moderate to Mild after consult.', missing: 'Diff saved for clinical prompt tuning.', action: 'View Doctor Correction Diff' } },
+          { id: 'AI-768', cols: ['AI-768', 'CS-895 (N. Joshi)', '97%', 'None needed', '<span class="badge badge-green">QA Approved</span>'], detail: { title: 'AI Job AI-768', patient: 'Nikhil Joshi (CS-895)', doctor: 'Reviewer: Dr. Arjun Mehta', ai: 'All holistic domains (physical, sleep, stress, lifestyle) cleanly structured.', missing: 'Zero omissions detected.', action: 'Open Summary Artifact' } }
+        ]
+      },
+      followups: {
+        url: 'ops.raazmd.com/followups',
+        title: '6. Follow-ups & Adherence Monitoring',
+        subtitle: 'Identify patients needing check-ins, pending responses, missed follow-ups & low treatment adherence',
+        kpis: [
+          { label: 'Due This Week', val: '28', delta: 'Automated cadence' },
+          { label: 'Pending Responses', val: '9', delta: 'Discreet ping sent' },
+          { label: 'Missed Follow-ups', val: '5', delta: 'Requires care coordinator', tone: 'red' },
+          { label: 'Cohort Adherence Avg', val: '82%', delta: '+9% with reminders' }
+        ],
+        tableTitle: 'Patient Follow-up & Drop-off Tracker',
+        headers: ['Patient', 'Care Stage', 'Last Check-in', 'Adherence', 'Follow-up State'],
+        rows: [
+          { id: 'FU-101', cols: ['Siddharth Rao', 'Week 6 Monitor', '45 days ago', '41%', '<span class="badge badge-red">Missed Follow-up</span>'], detail: { title: 'Follow-up Alert · Siddharth Rao', patient: 'PT-3890 · Inactive 45 days', doctor: 'Dr. Arjun Mehta', ai: 'Adherence dropped after Week 4; 2 reminders unread.', missing: 'Recommend coordinator call or optional partner-inclusive guide.', action: 'Schedule Coordinator Outreach' } },
+          { id: 'FU-102', cols: ['Rohan Kapoor', 'Week 8 Review', '2 days ago', '86%', '<span class="badge badge-green">On Track</span>'], detail: { title: 'Follow-up · Rohan Kapoor', patient: 'PT-4082 · Active', doctor: 'Dr. Arjun Mehta', ai: 'Consistent weekly outcome submissions + high adherence.', missing: 'Ready for Dec 05 progress consult.', action: 'Confirm Consult Reminder' } },
+          { id: 'FU-103', cols: ['Tarun Bose', 'Week 2 Check-in', '9 days ago', '68%', '<span class="badge badge-amber">Pending Response</span>'], detail: { title: 'Follow-up · Tarun Bose', patient: 'PT-4051', doctor: 'Dr. S. Kulkarni', ai: 'Pending sleep & side-effect check-in form.', missing: 'Email reminder scheduled in 12 hrs.', action: 'Send Discreet WhatsApp Nudge' } }
+        ]
+      },
+      system: {
+        url: 'ops.raazmd.com/system-health',
+        title: '7. System Health & Alerts',
+        subtitle: 'Backend observability across API availability, PostgreSQL health, Redis queues & notification delivery',
+        kpis: [
+          { label: 'API Uptime (30d)', val: '99.98%', delta: 'p95 latency: 112ms' },
+          { label: 'PostgreSQL Primary', val: 'Healthy', delta: '14 active conns / 100' },
+          { label: 'Redis Worker Failures', val: '1', delta: 'AI Whisper retry #2', tone: 'amber' },
+          { label: 'Notification Failures', val: '2', delta: 'WhatsApp provider limit', tone: 'red' }
+        ],
+        tableTitle: 'Service & Background Job Health Log',
+        headers: ['Service / Worker', 'Component', 'Latency / Queue', 'Last Incident', 'Health'],
+        rows: [
+          { id: 'SYS-API', cols: ['Core Modular API', 'Auth, Patient, Rx', '112ms p95', 'None (18d)', '<span class="badge badge-green">Operational</span>'], detail: { title: 'Core Modular Monolith API', patient: 'Node/Python Backend Cluster', doctor: 'Owner: Platform Ops', ai: 'All 7 internal modules passing /healthz checks.', missing: 'PostgreSQL read/write transactions normal.', action: 'View Prometheus Metrics' } },
+          { id: 'SYS-REDIS', cols: ['Notification Worker', 'Redis + WhatsApp', '2 failed jobs', '14 mins ago', '<span class="badge badge-amber">Degraded (Retry)</span>'], detail: { title: 'Alert: Notification Delivery Delay', patient: 'Jobs NT-220, NT-221', doctor: 'Alerted: On-Call Eng', ai: 'WhatsApp API rate-limit hit; exponential backoff + email fallback engaged.', missing: '0 patient data exposed; generic discreet templates intact.', action: 'Flush & Retry Failed Queue' } },
+          { id: 'SYS-S3', cols: ['Private S3 Vault', 'Audio & Rx PDFs', '48ms signed URL', 'None', '<span class="badge badge-green">Operational</span>'], detail: { title: 'Private Object Storage (S3)', patient: 'AES-256 Encrypted', doctor: 'Zero public buckets', ai: 'All consultation audio and signed prescriptions encrypted at rest.', missing: 'Lifecycle audit active.', action: 'Verify Bucket Policy' } }
+        ]
+      },
+      analytics: {
+        url: 'ops.raazmd.com/analytics',
+        title: '8. Analytics & Reports',
+        subtitle: 'Daily, weekly & monthly operational trends across consultation volume, Rx approval, and follow-up completion',
+        kpis: [
+          { label: 'Consult Volume (Nov)', val: '412', delta: '+18% MoM growth' },
+          { label: 'Rx Approval Rate', val: '94.2%', delta: '5.8% lifestyle-only plans' },
+          { label: 'Median Turnaround', val: '18 mins', delta: 'Target: < 25 mins' },
+          { label: 'Follow-up Completion', val: '79.4%', delta: '+12% post-dashboard' }
+        ],
+        noDrawer: true,
+        customHtml: `
+          <div class="grid-2">
+            <div class="wire-card">
+              <div class="card-title"><span>Monthly Consultation &amp; Rx Volume Trend</span><span class="badge badge-teal">Weekly Cohort</span></div>
+              <svg viewBox="0 0 460 170" style="width:100%; height:170px; background:var(--surface-muted); border:1px solid var(--border); border-radius:8px;">
+                <rect x="45" y="95" width="32" height="50" fill="#99f6e4" rx="4"/><rect x="82" y="108" width="24" height="37" fill="#0f766e" rx="4"/>
+                <rect x="145" y="78" width="32" height="67" fill="#99f6e4" rx="4"/><rect x="182" y="92" width="24" height="53" fill="#0f766e" rx="4"/>
+                <rect x="245" y="58" width="32" height="87" fill="#99f6e4" rx="4"/><rect x="282" y="72" width="24" height="73" fill="#0f766e" rx="4"/>
+                <rect x="345" y="38" width="32" height="107" fill="#99f6e4" rx="4"/><rect x="382" y="52" width="24" height="93" fill="#0f766e" rx="4"/>
+                <text x="55" y="160" font-size="10" fill="#64748b">Wk 1</text>
+                <text x="155" y="160" font-size="10" fill="#64748b">Wk 2</text>
+                <text x="255" y="160" font-size="10" fill="#64748b">Wk 3</text>
+                <text x="355" y="160" font-size="10" fill="#64748b">Wk 4</text>
+                <rect x="260" y="12" width="10" height="10" fill="#99f6e4" rx="2"/><text x="275" y="21" font-size="10" fill="#334155">Consults</text>
+                <rect x="340" y="12" width="10" height="10" fill="#0f766e" rx="2"/><text x="355" y="21" font-size="10" fill="#334155">Rx Approved</text>
+              </svg>
+            </div>
+            <div class="wire-card">
+              <div class="card-title"><span>Clinical Quality &amp; Outcome Metrics</span><span class="badge badge-blue">Export CSV / PDF</span></div>
+              <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; margin-top:6px;">
+                <div>Follow-up Completion Rate (79.4%)<div class="bar-track"><div class="bar-fill" style="width:79%;"></div></div></div>
+                <div>AI Summary Doctor Acceptance Without Major Edit (88.8%)<div class="bar-track"><div class="bar-fill" style="width:89%;"></div></div></div>
+                <div>Holistic Root-Cause Coverage (Physical + Stress + Sleep) (96%)<div class="bar-track"><div class="bar-fill" style="width:96%;"></div></div></div>
+              </div>
+              <div style="margin-top:14px; display:flex; gap:8px;">
+                <button class="btn-primary" onclick="showToast('Exported Monthly Operations Report (CSV)')">Export Report</button>
+                <button class="btn-outline" onclick="showToast('Filtered view to Last 7 Days')">Switch to Daily View</button>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    let activeInternalTab = 'overview';
+    let selectedRowIdx = 0;
+
+    function renderInternalTab(tabKey, rowIndex = 0) {
+      activeInternalTab = tabKey;
+      selectedRowIdx = rowIndex;
+      const cfg = internalData[tabKey];
+
+      document.getElementById('internalDashUrl').textContent = cfg.url;
+      document.querySelectorAll('#internalNav .dash-nav-item').forEach(b => {
+        b.classList.toggle('active', b.dataset.itab === tabKey);
+      });
+
+      const kpiHtml = cfg.kpis.map(k => `
+        <div class="kpi-card">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-val">${k.val}</div>
+          <div class="kpi-delta" style="${k.tone === 'red' ? 'color:var(--danger)' : k.tone === 'amber' ? 'color:var(--warning)' : ''}">${k.delta}</div>
+        </div>
+      `).join('');
+
+      let bodyHtml = '';
+      if (cfg.noDrawer) {
+        bodyHtml = cfg.customHtml;
+      } else {
+        const activeRow = cfg.rows[selectedRowIdx] || cfg.rows[0];
+        const rowsHtml = cfg.rows.map((r, i) => `
+          <tr class="clickable-row ${i === selectedRowIdx ? 'selected-row' : ''}" data-rowidx="${i}">
+            ${r.cols.map(c => `<td>${c}</td>`).join('')}
+          </tr>
+        `).join('');
+
+        bodyHtml = `
+          <div class="workspace-split">
+            <div class="table-card">
+              <div class="table-toolbar">
+                <strong style="font-size:12.5px;">${cfg.tableTitle}</strong>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <input class="filter-input" type="text" placeholder="Filter records..." oninput="filterTableRows(this.value)" />
+                </div>
+              </div>
+              <table id="internalActiveTable">
+                <thead><tr>${cfg.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+
+            <aside class="detail-drawer">
+              <div class="drawer-header">
+                <div>
+                  <div style="font-size:10.5px; text-transform:uppercase; font-weight:700; color:var(--primary);">Record Detail View</div>
+                  <div style="font-size:14px; font-weight:800; margin-top:2px;">${activeRow.detail.title}</div>
+                </div>
+                <span class="badge badge-slate">${activeRow.id}</span>
+              </div>
+              <div class="drawer-section">
+                <h5>Subject &amp; Ownership</h5>
+                <div><strong>${activeRow.detail.patient}</strong></div>
+                <div style="color:var(--text-secondary); margin-top:2px;">${activeRow.detail.doctor}</div>
+              </div>
+              <div class="drawer-section">
+                <h5>Clinical / AI Summary</h5>
+                <div style="color:var(--text-secondary);">${activeRow.detail.ai}</div>
+              </div>
+              <div class="drawer-section">
+                <h5>Checks &amp; Missing Information</h5>
+                <div style="color:var(--text-secondary);">${activeRow.detail.missing}</div>
+              </div>
+              <button class="btn-primary" style="width:100%;" onclick="showToast('Action triggered: ${activeRow.detail.action.replace(/'/g, '')}')">${activeRow.detail.action}</button>
+            </aside>
+          </div>
+        `;
+      }
+
+      document.getElementById('internalDashMain').innerHTML = `
+        <div class="dash-topbar">
+          <div>
+            <h3 style="font-size:17px;">${cfg.title}</h3>
+            <span style="font-size:12px; color:var(--text-muted);">${cfg.subtitle}</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-outline" onclick="showToast('Refreshed live operational metrics')">Refresh</button>
+          </div>
+        </div>
+        <div class="kpi-row">${kpiHtml}</div>
+        ${bodyHtml}
+      `;
+
+      document.querySelectorAll('#internalActiveTable .clickable-row').forEach(tr => {
+        tr.addEventListener('click', () => {
+          renderInternalTab(activeInternalTab, Number(tr.dataset.rowidx));
+        });
+      });
+    }
+
+    function filterTableRows(query) {
+      const q = query.toLowerCase();
+      document.querySelectorAll('#internalActiveTable tbody tr').forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    document.querySelectorAll('#internalNav .dash-nav-item').forEach(btn => {
+      btn.addEventListener('click', () => renderInternalTab(btn.dataset.itab, 0));
+    });
+
+    renderInternalTab('overview', 0);
+  </script>
+</body>
+</html>
