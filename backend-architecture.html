@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raaz MD — Backend Services, PostgreSQL Mapping &amp; System Architecture</title>
+  <style>
+    :root {
+      --bg: #f4f7fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #f3e8ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --radius: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #14b8a6, #0f766e);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-pill:hover { background: #334155; color: #fff; }
+    .nav-pill.active { background: #14b8a6; color: #042f2e; border-color: #14b8a6; }
+
+    .ext-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ext-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 6px 11px;
+      border-radius: 7px;
+    }
+    .ext-link:hover { background: #334155; }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 26px 24px 60px;
+    }
+
+    .section { display: none; animation: fadeIn 0.16s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { font-size: 14px; color: var(--text-secondary); margin-top: 3px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .split-1-1 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-teal { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-purple { background: var(--purple-soft); color: var(--purple); }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .pill-slate { background: #f1f5f9; color: #334155; }
+
+    /* Interactive Module Cards */
+    .mod-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mod-card {
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 14px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+    .mod-card:hover { border-color: var(--primary); background: var(--surface-subtle); }
+    .mod-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
+    }
+
+    /* ERD Chain */
+    .erd-chain {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 4px;
+    }
+    .erd-node {
+      min-width: 156px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 9px;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.12s ease;
+    }
+    .erd-node:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .erd-node.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18); }
+    .erd-head {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .erd-node.selected .erd-head { background: var(--primary); }
+    .erd-body {
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .erd-arrow { color: var(--primary); font-weight: 800; font-size: 18px; flex-shrink: 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left;
+      padding: 9px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    pre.code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    .banner {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 9px;
+      padding: 13px 16px;
+      font-size: 13px;
+      color: #134e4a;
+      margin-bottom: 18px;
+    }
+
+    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    @media (max-width: 980px) {
+      .grid-2, .grid-3, .split-1-1, .mod-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">R</div>
+      <div>
+        Raaz MD &middot; Backend &amp; Database Architecture
+      </div>
+    </div>
+
+    <nav class="nav-pills" id="archTabs">
+      <button class="nav-pill active" data-tab="services">1. Modular Backend Services</button>
+      <button class="nav-pill" data-tab="database">2. PostgreSQL Schema &amp; Mapping</button>
+      <button class="nav-pill" data-tab="storage">3. PostgreSQL vs NoSQL, S3 &amp; Redis</button>
+      <button class="nav-pill" data-tab="apis">4. APIs, Reliability Engine &amp; Perf</button>
+    </nav>
+
+    <div class="ext-links">
+      <a class="ext-link" href="index.html">Hub</a>
+      <a class="ext-link" href="ui-representations.html">Live 5-Role UI</a>
+      <a class="ext-link" href="raaz-md-ui-wireframes.html">Wireframes Deck</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- SECTION 1: MODULAR MONOLITH BACKEND SERVICES -->
+    <section class="section active" id="tab-services">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Architecture Approach &middot; Pragmatic Modular Monolith</div>
+          <h1>7 Backend Services + Care Journey Reliability Engine</h1>
+          <p class="subtitle">Cleanly separated domain modules inside a single deployable backend — fast to build and test today, cleanly extractable into microservices at scale. Click any module to inspect it.</p>
+        </div>
+        <span class="pill pill-teal">Zero Premature Microservice Overhead</span>
+      </div>
+
+      <div class="banner">
+        <strong>Core Architectural Principle:</strong> Keep all clinical workflows in one ACID-consistent modular monolith backed by <strong>PostgreSQL</strong>, offload slow/external work (AI transcription, RAG summarisation, WhatsApp/Email webhooks) to <strong>Redis background workers</strong>, and isolate binary media (consultation audio, lab PDFs, signed Rx files) inside <strong>Private S3</strong>.
+      </div>
+
+      <div class="split-1-1">
+        <div class="mod-grid" id="moduleGrid"></div>
+        <div class="card" id="moduleInspector"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE POSTGRESQL SCHEMA & ENTITY MAPPING -->
+    <section class="section" id="tab-database">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Relational Data Model &middot; End-to-End Traceability</div>
+          <h1>PostgreSQL Entity Mapping &amp; Foreign-Key Chain</h1>
+          <p class="subtitle">Click any table in the core clinical chain or supporting modules below to inspect columns, foreign keys, constraints, and audit guarantees.</p>
+        </div>
+        <span class="pill pill-blue">100% Referential Integrity</span>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <span class="card-title">Primary Clinical Traceability Chain (Click a table)</span>
+          <span class="pill pill-teal">Core Workflow</span>
+        </div>
+        <div class="erd-chain" id="erdChainPrimary"></div>
+
+        <div class="card-header" style="margin-top:14px;">
+          <span class="card-title">Consent, Reliability Engine, Store &amp; Audit Tables (Click a table)</span>
+          <span class="pill pill-purple">Cross-Role Continuity</span>
+        </div>
+        <div class="erd-chain" id="erdChainSecondary"></div>
+      </div>
+
+      <div class="card" id="tableInspector"></div>
+    </section>
+
+    <!-- SECTION 3: POSTGRESQL VS MONGODB, S3 & REDIS -->
+    <section class="section" id="tab-storage">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Storage &amp; Infrastructure Choices</div>
+          <h1>Why PostgreSQL + Private S3 + Redis</h1>
+          <p class="subtitle">Every storage layer is matched to the consistency, privacy, and latency requirements of healthcare workflows.</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Why PostgreSQL Instead of MongoDB?</span><span class="pill pill-green">Selected Primary DB</span></div>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:var(--text-secondary);">
+            <div><strong>1. Strongly Related Clinical Entities:</strong> Patients, assessments, consultations, doctor approvals, prescriptions, and notifications form a strict directed graph. Foreign keys prevent orphaned prescriptions or unlinked approvals.</div>
+            <div><strong>2. Multi-Step ACID Transactions:</strong> Signing a prescription must atomically lock the Rx version, record doctor timestamp, supersede older plan versions, update consultation status, and insert a notification outbox row in one transaction.</div>
+            <div><strong>3. Tamper-Evident Audit Trails &amp; RBAC:</strong> Row-level security and immutable append-only <code>audit_logs</code> + <code>consent_history</code> provide legal and clinical accountability.</div>
+            <div><strong>4. Flexible JSONB When Needed:</strong> Dynamic conversational assessment payloads fit cleanly inside typed <code>JSONB</code> columns without sacrificing relational joins.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">When MongoDB Falls Short Here</span><span class="pill pill-amber">Trade-off Analysis</span></div>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:var(--text-secondary);">
+            <div>&bull; Denormalized documents duplicate patient/doctor metadata across consults and prescriptions, risking stale or conflicting clinical records.</div>
+            <div>&bull; Cross-entity reporting (<em>Patient Journey Trace</em>, <em>SLA Aging Queue</em>, <em>Prescription Version Diff</em>) requires expensive application-side joins or <code>$lookup</code> pipelines.</div>
+            <div>&bull; Referential safety guardrails (blocking Rx approval if assessment or missing-info check is unresolved) are cleaner and safer in relational constraints + transactions.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Private Object Storage (Amazon S3) Pattern</span><span class="pill pill-blue">Encrypted Media</span></div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">Heavy and sensitive binary artifacts never live inside PostgreSQL:</p>
+          <pre class="code-block">S3 Bucket: raaz-private-vault (Zero Public Access, SSE-KMS)
+├── audio/cs_904_encrypted.m4a
+├── labs/pt_4082_lipid_panel.pdf
+└── prescriptions/rx_515_v1_2_signed.pdf
+
+PostgreSQL stores ONLY:
+  s3_key, sha256_checksum, mime_type, uploaded_by, created_at
+Access served via short-lived (60s) Pre-Signed URLs after RBAC check.</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Redis Caching &amp; Background Worker Queues</span><span class="pill pill-purple">Async &amp; Retry-Safe</span></div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">Redis isolates slow external I/O from interactive clinician and patient requests:</p>
+          <pre class="code-block">Redis Queues (BullMQ / Worker Pool):
+1. ai.transcribe_summarize  -> Whisper + RAG + Confidence score
+2. notify.dispatch          -> WhatsApp / Email (uses idempotency_key)
+3. reliability.sla_sweep    -> Runs every 5m to detect stalled journeys
+4. cache.rag_kb             -> Sub-10ms retrieval of approved guides</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: API CONTRACTS, RELIABILITY ENGINE & PERFORMANCE -->
+    <section class="section" id="tab-apis">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">API Boundaries, Event Flow &amp; Reliability</div>
+          <h1>API Design, Care Journey Reliability Engine &amp; Performance</h1>
+          <p class="subtitle">Select a real cross-role workflow below to inspect the exact API calls, database transactions, and failure recovery logic.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <span class="card-title">Interactive Workflow &amp; API Trace</span>
+          <div class="chip-group" id="flowSelector">
+            <button class="chip active" data-flow="rx">Flow A: Assessment &rarr; Guardrailed Rx Sign-off</button>
+            <button class="chip" data-flow="recovery">Flow B: Silent Failure &rarr; Reliability Recovery</button>
+            <button class="chip" data-flow="consent">Flow C: Instant Partner Consent Revocation</button>
+          </div>
+        </div>
+        <div id="flowDetails"></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Idempotency &amp; Retry Safety</span><span class="pill pill-teal">Zero Duplicates</span></div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">Every notification and prescription dispatch carries a unique <code>idempotency_key</code> (e.g., <code>IDEMP-RX-518-01</code>) with a PostgreSQL <code>UNIQUE</code> constraint so worker retries never double-send prescriptions or alerts.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">RBAC Middleware &amp; Audit</span><span class="pill pill-red">403 Enforced</span></div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">Every API endpoint verifies <code>role</code> + resource ownership + partner consent scope before querying PostgreSQL. Denied attempts return <code>403</code> and write to <code>privacy_incidents</code>.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Performance Targets</span><span class="pill pill-blue">Low Latency</span></div>
+          <p style="font-size:12.5px; color:var(--text-secondary);">Interactive endpoints stay &lt;150ms p95 by offloading LLM/transcription and external WhatsApp/Email APIs to Redis workers, indexed by <code>(patient_id, created_at)</code> and <code>(status, sla_due_at)</code>.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ---------- TAB SWITCHING ----------
+    document.querySelectorAll('#archTabs .nav-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll('#archTabs .nav-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+        document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === `tab-${t}`));
+      });
+    });
+
+    // ---------- SECTION 1: 7 BACKEND MODULES + RELIABILITY ENGINE ----------
+    const modules = [
+      {
+        id: 'auth',
+        name: '1. Auth & Role Management Service',
+        badge: 'RBAC + Separate Partner Auth',
+        pill: 'pill-slate',
+        summary: 'Issues scoped tokens for Patient, Partner (independent login), Doctor, Admin, and Authorised Staff.',
+        tables: ['users', 'roles', 'sessions', 'privacy_incidents'],
+        apis: ['POST /api/v1/auth/login', 'POST /api/v1/auth/partner-invite', 'GET /api/v1/rbac/permissions'],
+        rules: 'Enforces strict separation: Partner accounts never inherit Patient JWT claims; Staff accounts are blocked from clinical notes and Rx endpoints.'
+      },
+      {
+        id: 'patient',
+        name: '2. Patient & Consent Service',
+        badge: 'Holistic Intake + Privacy Vault',
+        pill: 'pill-teal',
+        summary: 'Manages patient profiles, auto-saved assessment drafts, Concern Translator outputs, Health Data Passports, and granular partner consent.',
+        tables: ['patients', 'assessments', 'partner_consents', 'consent_history', 'data_passports'],
+        apis: ['PUT /api/v1/assessments/draft', 'POST /api/v1/assessments/submit', 'PATCH /api/v1/consent/partner', 'DELETE /api/v1/consent/partner/revoke-all'],
+        rules: 'Partner consent defaults to locked for medical records & prescriptions; instant revocation invalidates partner scopes immediately and appends to consent_history.'
+      },
+      {
+        id: 'consult',
+        name: '3. Consultation & Clinical Review Service',
+        badge: 'Pre-Consult Briefing + Handoff',
+        pill: 'pill-blue',
+        summary: 'Coordinates scheduled/joint consultations, S3 media refs, doctor notes, Clinical Context Diff, and mandatory Handoff Contracts.',
+        tables: ['consultations', 'consultation_notes', 'handoff_contracts'],
+        apis: ['GET /api/v1/consultations/:id/briefing', 'POST /api/v1/consultations/:id/notes', 'POST /api/v1/consultations/:id/handoff'],
+        rules: 'Consultations cannot be closed as Completed unless a Clinical Decision Handoff Contract assigns the next action, owner, and due date.'
+      },
+      {
+        id: 'ai',
+        name: '4. AI Processing & RAG Quality Service',
+        badge: 'Human-in-the-Loop Only',
+        pill: 'pill-purple',
+        summary: 'Runs async Whisper transcription, prompt-chained holistic summaries, doctor-approved RAG retrieval, contradiction checks, and QA drift sampling.',
+        tables: ['ai_summaries', 'ai_qa_reviews', 'rag_documents'],
+        apis: ['POST /api/v1/ai/summarize (worker)', 'POST /api/v1/ai/:id/qa-sample', 'GET /api/v1/ai/quality-drift'],
+        rules: 'Hard guardrail: AI never diagnoses or prescribes. Low-confidence or unsupported statements are flagged and excluded until a doctor verifies against the transcript.'
+      },
+      {
+        id: 'rx',
+        name: '5. Prescription & Safety Guardrail Service',
+        badge: 'ACID Versioned Approvals',
+        pill: 'pill-green',
+        summary: 'Manages Rx drafts, allergy/interaction guardrails, Change Impact Previews, doctor digital sign-off, and Care Plan Understanding Checks.',
+        tables: ['prescriptions', 'prescription_items', 'care_plan_checks'],
+        apis: ['GET /api/v1/prescriptions/:id/impact-preview', 'POST /api/v1/prescriptions/:id/approve', 'POST /api/v1/care-plan/comprehension'],
+        rules: 'Blocks approval if missing clinical info exists or required clinician review steps are unchecked. Approving locks a new immutable version and supersedes old instructions.'
+      },
+      {
+        id: 'notify',
+        name: '6. Notification & Delivery Recovery Service',
+        badge: 'Idempotent + Discreet Fallback',
+        pill: 'pill-amber',
+        summary: 'Dispatches discreet WhatsApp/Email/In-app updates via Redis workers, checks delivery confirmations (Silent Failure Detector), and triggers safe fallbacks.',
+        tables: ['notifications', 'notification_attempts'],
+        apis: ['POST /api/v1/notifications/dispatch', 'POST /api/v1/notifications/:id/fallback-email', 'POST /api/v1/webhooks/provider-status'],
+        rules: 'Enforces unique idempotency_key per job; fallback templates strip clinical terms so lock-screen previews stay private.'
+      },
+      {
+        id: 'ops',
+        name: '7. Care Reliability Engine, Store & Monitoring',
+        badge: 'Exception Engine + Telemetry',
+        pill: 'pill-red',
+        summary: 'Detects stalled care journeys, routes Uncertainty/Friction inbox cases, tracks discreet supplement orders, and surfaces Service-to-Care impact.',
+        tables: ['care_exceptions', 'uncertainty_reports', 'supplement_orders', 'audit_logs'],
+        apis: ['GET /api/v1/ops/failure-radar', 'POST /api/v1/uncertainty', 'POST /api/v1/supplements/orders', 'GET /api/v1/ops/audit-logs'],
+        rules: 'Connects all 5 roles: any stalled step creates an owned recovery task with SLA aging and links every state change into audit_logs.'
+      }
+    ];
+
+    let activeModId = 'auth';
+    function renderModules() {
+      document.getElementById('moduleGrid').innerHTML = modules.map(m => `
+        <div class="mod-card ${m.id === activeModId ? 'selected' : ''}" onclick="activeModId='${m.id}'; renderModules()">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong style="font-size:13.5px;">${m.name}</strong>
+            <span class="pill ${m.pill}">${m.badge}</span>
+          </div>
+          <p style="font-size:12px; color:var(--text-secondary);">${m.summary}</p>
+        </div>
+      `).join('');
+
+      const cur = modules.find(m => m.id === activeModId);
+      document.getElementById('moduleInspector').innerHTML = `
+        <div class="card-header">
+          <span class="card-title">${cur.name}</span>
+          <span class="pill ${cur.pill}">${cur.badge}</span>
+        </div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">${cur.summary}</p>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:5px;">Owned PostgreSQL Tables</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">${cur.tables.map(t => `<code>${t}</code>`).join('')}</div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:5px;">Primary API Endpoints</div>
+          <pre class="code-block">${cur.apis.join('\n')}</pre>
+        </div>
+        <div style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:12.5px;">
+          <strong>Key Safety / Architecture Rule:</strong><br>${cur.rules}
+        </div>
+      `;
+    }
+    renderModules();
+
+    // ---------- SECTION 2: POSTGRESQL ERD & TABLE INSPECTOR ----------
+    const tablesData = {
+      patients: {
+        group: 'primary',
+        preview: 'PK id\nFK user_id\ndiscreet_mode\ncreated_at',
+        desc: 'Core patient identity decoupled from auth credentials; stores communication preferences and discreet wording settings.',
+        cols: [
+          ['id', 'UUID (PK)', 'Primary patient identifier'],
+          ['user_id', 'UUID (FK -> users.id)', 'Unique link to auth account'],
+          ['discreet_wording', 'VARCHAR(64)', 'Neutral vs standard notification template'],
+          ['agreed_outcome_goal', 'TEXT', 'Patient + clinician agreed outcome metric']
+        ]
+      },
+      assessments: {
+        group: 'primary',
+        preview: 'PK id\nFK patient_id\nstatus (draft|submitted)\nholistic_jsonb',
+        desc: 'Supports Save & Resume drafts plus holistic responses across physical, sleep, stress, and Concern Translator summaries.',
+        cols: [
+          ['id', 'UUID (PK)', 'Assessment record ID'],
+          ['patient_id', 'UUID (FK -> patients.id)', 'Owning patient'],
+          ['status', 'ENUM(draft, submitted)', 'Enables Save & Resume without data loss'],
+          ['current_step', 'INT', 'Last saved wizard step (1..N)'],
+          ['holistic_payload', 'JSONB', 'Physical, stress, sleep, meds & translator text']
+        ]
+      },
+      consultations: {
+        group: 'primary',
+        preview: 'PK id\nFK patient_id\nFK doctor_id\nFK assessment_id',
+        desc: 'Links patient, assigned doctor, intake assessment, Private S3 audio reference, and Clinical Decision Handoff Contract.',
+        cols: [
+          ['id', 'UUID (PK)', 'Consultation ID (e.g. CS-904)'],
+          ['patient_id', 'UUID (FK -> patients.id)', 'Patient reference'],
+          ['doctor_id', 'UUID (FK -> users.id)', 'Assigned clinician'],
+          ['assessment_id', 'UUID (FK -> assessments.id)', 'Source intake snapshot'],
+          ['audio_s3_key', 'VARCHAR(255)', 'Private S3 object reference (no binary in DB)'],
+          ['status', 'ENUM', 'scheduled | ongoing | pending_review | missing_info | completed']
+        ]
+      },
+      ai_summaries: {
+        group: 'primary',
+        preview: 'PK id\nFK consultation_id\nprompt_version\nqa_rating',
+        desc: 'Stores AI-generated summaries with transcript evidence anchors, uncertainty flags, and clinician QA sampling ratings.',
+        cols: [
+          ['id', 'UUID (PK)', 'Summary ID'],
+          ['consultation_id', 'UUID (FK -> consultations.id)', 'Parent consultation'],
+          ['prompt_version', 'VARCHAR(32)', 'Used for Clinical Quality Drift Monitor (e.g. v2.4)'],
+          ['evidence_spans', 'JSONB', 'Maps summary statements to transcript timestamps'],
+          ['qa_rating', 'ENUM(pending, accurate, incomplete, incorrect)', 'Clinician-reviewed sample rating'],
+          ['doctor_correction', 'TEXT', 'Clinician diff / verification note']
+        ]
+      },
+      prescriptions: {
+        group: 'primary',
+        preview: 'PK id\nFK consultation_id\nFK approved_by_doc\nversion, approved_at',
+        desc: 'Immutable versioned care plans and prescriptions. Cannot transition to approved without doctor ID, timestamp, and passed safety guardrails.',
+        cols: [
+          ['id', 'UUID (PK)', 'Prescription ID (e.g. RX-515)'],
+          ['consultation_id', 'UUID (FK -> consultations.id)', 'Originating consultation'],
+          ['patient_id', 'UUID (FK -> patients.id)', 'Denormalized FK for fast patient lookup'],
+          ['approved_by_doctor_id', 'UUID (FK -> users.id)', 'Mandatory clinician signer (NOT NULL when approved)'],
+          ['version', 'INT', 'Care Plan Version Control (v1, v2, v3...)'],
+          ['comprehension_state', 'ENUM', 'not_reviewed | confirmed | clarification_requested'],
+          ['approved_at', 'TIMESTAMPTZ', 'Exact legal approval timestamp']
+        ]
+      },
+      prescription_items: {
+        group: 'primary',
+        preview: 'PK id\nFK prescription_id\nitem_name, dose\nduration',
+        desc: 'Normalized line items (medications, lifestyle protocols, behavioral referrals) belonging to a specific prescription version.',
+        cols: [
+          ['id', 'UUID (PK)', 'Line item ID'],
+          ['prescription_id', 'UUID (FK -> prescriptions.id)', 'Parent Rx version'],
+          ['item_type', 'ENUM(medication, lifestyle, referral)', 'Care plan component type'],
+          ['instructions', 'TEXT', 'Plain-language patient instructions']
+        ]
+      },
+      notifications: {
+        group: 'primary',
+        preview: 'PK id\nFK patient_id\nidempotency_key (UQ)\nstatus, fallback',
+        desc: 'Tracks Queued → Sent → Delivered → Failed states, retry attempts, idempotency keys, and discreet fallback channel.',
+        cols: [
+          ['id', 'UUID (PK)', 'Notification job ID (e.g. NT-220)'],
+          ['patient_id', 'UUID (FK -> patients.id)', 'Recipient patient'],
+          ['idempotency_key', 'VARCHAR(128) UNIQUE', 'Prevents duplicate Rx/alert deliveries on retries'],
+          ['channel', 'ENUM(whatsapp, email, in_app)', 'Permitted consented channel'],
+          ['status', 'ENUM(queued, sent, delivered, failed)', 'Checked by Silent Failure Detector'],
+          ['fallback_used', 'BOOLEAN', 'True when switched to discreet Email fallback']
+        ]
+      },
+      partner_consents: {
+        group: 'secondary',
+        preview: 'PK id\nFK patient_id\nFK partner_user_id\nscope_flags',
+        desc: 'Controls exact partner visibility boundaries and instant revocation; every change writes an append-only row to consent_history.',
+        cols: [
+          ['id', 'UUID (PK)', 'Consent record ID'],
+          ['patient_id', 'UUID (FK -> patients.id)', 'Data owner'],
+          ['partner_user_id', 'UUID (FK -> users.id)', 'Separate partner auth account'],
+          ['allow_education', 'BOOLEAN DEFAULT true', 'Couple educational resources'],
+          ['allow_joint_consult', 'BOOLEAN DEFAULT true', 'Joint consultation invites'],
+          ['allow_medical_records', 'BOOLEAN DEFAULT false', 'Locked by default'],
+          ['revoked_at', 'TIMESTAMPTZ NULL', 'Set immediately on Instant Consent Revocation']
+        ]
+      },
+      care_exceptions: {
+        group: 'secondary',
+        preview: 'PK id\nexception_type\nFK owner_user_id\nsla_due_at, status',
+        desc: 'Powers the Care Journey Reliability Engine: detects stalled drafts, missing info, silent delivery failures, and overdue follow-ups.',
+        cols: [
+          ['id', 'UUID (PK)', 'Exception ID'],
+          ['patient_id', 'UUID (FK -> patients.id)', 'Affected patient'],
+          ['exception_type', 'VARCHAR(64)', 'stalled_assessment | missing_info | silent_delivery_fail | overdue_followup'],
+          ['owner_user_id', 'UUID (FK -> users.id)', 'Responsible Doctor or Staff owner'],
+          ['sla_due_at', 'TIMESTAMPTZ', 'Drives SLA & Aging Queue alerts'],
+          ['status', 'ENUM(open, assigned, resolved)', 'Tracks end-to-end recovery']
+        ]
+      },
+      uncertainty_reports: {
+        group: 'secondary',
+        preview: 'PK id\nFK patient_id\nreport_type\nfriction_reason',
+        desc: 'Stores Patient Uncertainty Inbox submissions, Treatment Friction reasons, and side-effect escalations.',
+        cols: [
+          ['id', 'UUID (PK)', 'Case ID (e.g. UNC-101)'],
+          ['patient_id', 'UUID (FK -> patients.id)', 'Reporting patient'],
+          ['category', 'VARCHAR(64)', 'instructions | side_effect | friction | symptom_change'],
+          ['escalated_to_role', 'ENUM(doctor, staff, partner_edu)', 'Safety routing target']
+        ]
+      },
+      supplement_orders: {
+        group: 'secondary',
+        preview: 'PK id\nFK patient_id\nFK notification_id\ndiscreet_box, total',
+        desc: 'Links patient e-commerce supplement orders to discreet plain-box fulfillment and the Notification Delivery Tracker.',
+        cols: [
+          ['id', 'UUID (PK)', 'Order ID (e.g. ORD-8421)'],
+          ['patient_id', 'UUID (FK -> patients.id)', 'Ordering patient'],
+          ['items_jsonb', 'JSONB', 'Line items, quantities & unit prices'],
+          ['discreet_packaging', 'BOOLEAN DEFAULT true', 'Plain unbranded box + neutral sender'],
+          ['notification_id', 'UUID (FK -> notifications.id)', 'Tracks dispatch confirmation']
+        ]
+      },
+      audit_logs: {
+        group: 'secondary',
+        preview: 'PK id\nactor_user_id\naction, target_ref\ncreated_at',
+        desc: 'Append-only Cross-Role Audit & Privacy Anomaly log capturing approvals, consent changes, human overrides, and 403 blocks.',
+        cols: [
+          ['id', 'BIGSERIAL (PK)', 'Monotonic audit sequence'],
+          ['actor_user_id', 'UUID (FK -> users.id)', 'Who performed or attempted the action'],
+          ['actor_role', 'VARCHAR(32)', 'patient | partner | doctor | staff | admin'],
+          ['target_ref', 'VARCHAR(64)', 'Entity reference (e.g. RX-515, PT-4019)'],
+          ['approval_status', 'VARCHAR(64)', 'Doctor Approved | 403 Blocked | Override Audited']
+        ]
+      }
+    };
+
+    let selectedTable = 'prescriptions';
+    function renderErd() {
+      const keys = Object.keys(tablesData);
+      const primary = keys.filter(k => tablesData[k].group === 'primary');
+      const secondary = keys.filter(k => tablesData[k].group === 'secondary');
+
+      const makeChain = (list) => list.map((k, idx) => `
+        <div class="erd-node ${selectedTable === k ? 'selected' : ''}" onclick="selectedTable='${k}'; renderErd()">
+          <div class="erd-head"><span>${k}</span><span>SQL</span></div>
+          <div class="erd-body">${tablesData[k].preview.replace(/\n/g, '<br>')}</div>
+        </div>
+        ${idx < list.length - 1 ? '<span class="erd-arrow">&rarr;</span>' : ''}
+      `).join('');
+
+      document.getElementById('erdChainPrimary').innerHTML = makeChain(primary);
+      document.getElementById('erdChainSecondary').innerHTML = makeChain(secondary);
+
+      const t = tablesData[selectedTable];
+      document.getElementById('tableInspector').innerHTML = `
+        <div class="card-header">
+          <div>
+            <span class="card-title">Table Schema: <code>${selectedTable}</code></span>
+            <p style="font-size:13px; color:var(--text-secondary); margin-top:4px;">${t.desc}</p>
+          </div>
+          <span class="pill pill-teal">PostgreSQL</span>
+        </div>
+        <table>
+          <thead><tr><th>Column</th><th>Type &amp; Constraint</th><th>Purpose</th></tr></thead>
+          <tbody>
+            ${t.cols.map(c => `<tr><td><code>${c[0]}</code></td><td><strong>${c[1]}</strong></td><td>${c[2]}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+    renderErd();
+
+    // ---------- SECTION 4: INTERACTIVE WORKFLOW TRACE ----------
+    const flows = {
+      rx: {
+        title: 'Flow A: Holistic Assessment → Doctor Review → Guardrail-Checked Rx → Idempotent Notification',
+        steps: [
+          '1. Patient saves draft via PUT /api/v1/assessments/draft (persisted in assessments.status="draft").',
+          '2. On submit, AI worker queues ai.transcribe_summarize -> writes ai_summaries with evidence_spans & prompt_version.',
+          '3. Doctor opens GET /api/v1/consultations/:id/briefing -> sees Clinical Context Diff & Contradiction Finder.',
+          '4. POST /api/v1/prescriptions/:id/approve verifies missing_info === null and checklist complete, then runs ACID transaction: locks Rx version, writes audit_logs, and queues notify.dispatch with unique idempotency_key.'
+        ]
+      },
+      recovery: {
+        title: 'Flow B: Silent Failure Detection → Care Journey Reliability Engine → Discreet Email Fallback',
+        steps: [
+          '1. Notification worker marks NT-220 as "sent" after WhatsApp API returns 202, or "failed" on 429 timeout.',
+          '2. Redis sweep job (reliability.sla_sweep) detects missing delivery confirmation after 15 mins (Silent Failure).',
+          '3. Reliability Engine inserts a row in care_exceptions (owner: Staff/Ops, sla_due_at: +30m) and updates Failure Radar.',
+          '4. Staff/Admin triggers POST /api/v1/notifications/:id/fallback-email -> checks idempotency_key, sends zero-clinical-terms Email template, and resolves care_exceptions.'
+        ]
+      },
+      consent: {
+        title: 'Flow C: Instant Partner Consent Revocation & RBAC Enforcement',
+        steps: [
+          '1. Patient clicks Revoke All -> DELETE /api/v1/consent/partner/revoke-all sets revoked_at = NOW() in partner_consents.',
+          '2. Same transaction writes an immutable entry to consent_history and audit_logs.',
+          '3. Subsequent Partner API calls verify allow_medical_records && revoked_at IS NULL before returning data.',
+          '4. Any unauthorized request from Partner or Staff returns HTTP 403 and logs to privacy_incidents for Admin review.'
+        ]
+      }
+    };
+
+    let activeFlow = 'rx';
+    function renderFlow() {
+      document.querySelectorAll('#flowSelector .chip').forEach(c => c.classList.toggle('active', c.dataset.flow === activeFlow));
+      const f = flows[activeFlow];
+      document.getElementById('flowDetails').innerHTML = `
+        <h3 style="font-size:15px; margin-bottom:10px;">${f.title}</h3>
+        <pre class="code-block">${f.steps.join('\n')}</pre>
+      `;
+    }
+    document.querySelectorAll('#flowSelector .chip').forEach(c => {
+      c.addEventListener('click', () => { activeFlow = c.dataset.flow; renderFlow(); });
+    });
+    renderFlow();
+  </script>
+</body>
+</html>
